@@ -1,21 +1,17 @@
 #!/usr/bin/env bash
-# Usage: package.sh [--doc NAME] [--profile PROFILE]
+# Usage: package.sh [--profile PROFILE]
+#
+# Packages the single starter document under src/. Settings come from
+# src/document.conf (MAIN, PROFILE), overridden by the command line.
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "${SCRIPT_DIR}/../.devcontainer/scripts/lib/common.sh"
 source "${SCRIPT_DIR}/lib/manifest.sh"
-source "${SCRIPT_DIR}/lib/documents.sh"
 
-cli_doc=""
 cli_profile=""
 
 while (( $# > 0 )); do
   case "$1" in
-    --doc)
-      (( $# >= 2 )) || die "--doc requires a value"
-      cli_doc="$2"
-      shift 2
-      ;;
     --profile)
       (( $# >= 2 )) || die "--profile requires a value"
       cli_profile="$2"
@@ -27,21 +23,29 @@ while (( $# > 0 )); do
   esac
 done
 
-resolve_document "${cli_doc:-${DOC:-}}"
+REPO_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd -P)"
+manifest_load "${REPO_ROOT}/src/document.conf"
 
-profile="${cli_profile:-${PROFILE:-${DOC_MANIFEST_PROFILE:-none}}}"
+profile="${cli_profile:-${PROFILE:-${MF_PROFILE:-none}}}"
 validate_profile_value "${profile}" "effective package options"
 
-PACKAGE_DOC_DIR="${DOC_DIR}"
-PACKAGE_DOC_SLUG="${DOC_SLUG}"
-PACKAGE_DOC_REL_DIR="${DOC_REL_DIR}"
-PACKAGE_OUT_DIR="${DOC_OUT_DIR}"
-PACKAGE_MAIN_FILE="${DOC_MANIFEST_MAIN:-main.tex}"
+PACKAGE_DOC_DIR="${REPO_ROOT}/src"
+PACKAGE_DOC_REL_DIR="src"
+PACKAGE_OUT_DIR="${REPO_ROOT}/build/src"
+PACKAGE_MAIN_FILE="${MF_MAIN:-src/main.tex}"
 validate_main_value "${PACKAGE_MAIN_FILE}" "package options"
 
-main_stem="$(basename "${PACKAGE_MAIN_FILE}" .tex)"
-main_parent="${PACKAGE_MAIN_FILE%/*}"
-if [[ "${main_parent}" == "${PACKAGE_MAIN_FILE}" ]]; then
+# MAIN is repository relative (src/main.tex). Archive paths are src relative,
+# so the main file sits at the archive root.
+PACKAGE_MAIN_REL="${PACKAGE_MAIN_FILE#src/}"
+if [[ "${PACKAGE_MAIN_REL}" == "${PACKAGE_MAIN_FILE}" ]]; then
+  PACKAGE_MAIN_REL="${PACKAGE_MAIN_FILE}"
+fi
+
+main_stem="$(basename "${PACKAGE_MAIN_REL}" .tex)"
+PACKAGE_DOC_SLUG="${main_stem}"
+main_parent="${PACKAGE_MAIN_REL%/*}"
+if [[ "${main_parent}" == "${PACKAGE_MAIN_REL}" ]]; then
   main_parent=""
 fi
 main_prefix=""
@@ -192,14 +196,8 @@ package_map_dependency() {
   PACKAGE_MAPPED_PATH=""
   if [[ "${abs}" == "${PACKAGE_DOC_DIR}/"* ]]; then
     PACKAGE_MAPPED_PATH="${abs#"${PACKAGE_DOC_DIR}/"}"
-  elif [[ "${rel}" == shared/tex/* ]]; then
-    PACKAGE_MAPPED_PATH="${rel##*/}"
-  elif [[ "${rel}" == shared/bib/* ]]; then
-    PACKAGE_MAPPED_PATH="${rel##*/}"
-  elif [[ "${rel}" == shared/assets/* ]]; then
-    PACKAGE_MAPPED_PATH="shared/assets/${rel#shared/assets/}"
   else
-    package_fail "dependency outside the document or shared folders: ${rel}"
+    package_fail "dependency outside the src folder: ${rel}"
   fi
 }
 
@@ -228,7 +226,7 @@ package_collect_fls_dependencies() {
             continue
             ;;
           "${REPO_ROOT}/build/"*)
-            package_fail "dependency outside the document build folder: ${input_path}"
+            package_fail "dependency outside the src build folder: ${input_path}"
             ;;
           "${REPO_ROOT}/"*)
             ;;
@@ -272,7 +270,7 @@ package_profile_none() {
   package_add_file "${PACKAGE_PDF_SRC}" "${PACKAGE_PDF_REL}"
 
   report_line "PASS" "built PDF ${PACKAGE_PDF_REL}"
-  report_line "PASS" "included ${count} document files and recorded dependencies"
+  report_line "PASS" "included ${count} src files and recorded dependencies"
 }
 
 package_write_zip() {
@@ -327,7 +325,7 @@ PY
 log "packaging ${PACKAGE_DOC_REL_DIR} with profile ${profile}"
 
 if [[ -n "$(find "${PACKAGE_DOC_DIR}" -type l -print -quit)" ]]; then
-  package_fail "document contains symbolic links"
+  package_fail "src contains symbolic links"
 fi
 
 case "${PACKAGE_OUT_DIR}" in
@@ -335,7 +333,7 @@ case "${PACKAGE_OUT_DIR}" in
   *) die "refusing to clean unexpected build path: ${PACKAGE_OUT_DIR}" ;;
 esac
 rm -rf -- "${PACKAGE_OUT_DIR}"
-if ! bash "${SCRIPT_DIR}/build.sh" --doc "${PACKAGE_DOC_REL_DIR}" >&2; then
+if ! bash "${SCRIPT_DIR}/build.sh" >&2; then
   package_fail "build failed"
 fi
 

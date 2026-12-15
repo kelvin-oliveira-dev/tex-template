@@ -35,27 +35,9 @@ list_files() {
   git ls-files -z --cached --others --exclude-standard -- "$@"
 }
 
-# Third-party files are excluded based on the provenance table.
-SOURCE_EXCLUDES=()
-load_source_excludes() {
-  # Single quotes keep the backticks literal; expansion would run a command.
-  # shellcheck disable=SC2016
-  local row_re='^\|[[:space:]]*`([A-Za-z0-9_./-]+)`[[:space:]]*\|'
-  local line path
-  [[ -f examples/SOURCES.md ]] || return 0
-  while IFS= read -r line; do
-    [[ "${line}" =~ ${row_re} ]] || continue
-    path="${BASH_REMATCH[1]}"
-    [[ "${path}" == examples/* && "${path}" != *..* ]] || die "invalid path in examples/SOURCES.md: ${path}"
-    SOURCE_EXCLUDES+=(":(exclude,literal)${path}")
-  done < examples/SOURCES.md
-}
-
-load_source_excludes
-
 check_chktex() {
   local files=()
-  mapfile -d '' files < <(list_files '*.tex' "${SOURCE_EXCLUDES[@]}")
+  mapfile -d '' files < <(list_files '*.tex')
   if (( ${#files[@]} == 0 )); then
     log "no LaTeX files found"
     return 0
@@ -69,7 +51,7 @@ check_vale() {
     return 0
   fi
   local files=()
-  mapfile -d '' files < <(list_files '*.tex' '*.md' "${SOURCE_EXCLUDES[@]}")
+  mapfile -d '' files < <(list_files '*.tex' '*.md')
   if (( ${#files[@]} == 0 )); then
     log "no prose files found"
     return 0

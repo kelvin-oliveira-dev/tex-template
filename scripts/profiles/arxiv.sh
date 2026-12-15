@@ -2,9 +2,9 @@
 # Sourced by scripts/package.sh for the arxiv profile.
 
 package_profile_arxiv() {
-  local main_src="${PACKAGE_DOC_DIR}/${PACKAGE_MAIN_FILE}"
+  local main_src="${REPO_ROOT}/${PACKAGE_MAIN_FILE}"
 
-  package_add_file "${main_src}" "${PACKAGE_MAIN_FILE}"
+  package_add_file "${main_src}" "${PACKAGE_MAIN_REL}"
   package_collect_fls_dependencies "${PACKAGE_FLS}"
 
   if [[ -f "${PACKAGE_BBL_SRC}" && ! -L "${PACKAGE_BBL_SRC}" ]]; then
