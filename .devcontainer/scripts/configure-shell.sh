@@ -2,9 +2,9 @@
 # Installs the interactive shell defaults for the unprivileged account.
 #
 # The defaults live in shell/interactive.sh. This script copies that file to a
-# shared folder and adds one guarded line to the account bashrc. It also creates
-# the folder that holds the command history, so a named volume mounted there
-# inherits the right owner.
+# shared folder and adds one guarded line to the account bashrc. Shell history
+# persistence is owned by the shell-history dev container feature, which
+# mounts /dc/shellhistory itself.
 #
 # Required variables: USER_NAME, USER_UID, USER_GID. Run it after setup-user.sh.
 
@@ -18,14 +18,11 @@ require_match USER_UID '^[1-9][0-9]{0,8}$'
 require_match USER_GID '^[1-9][0-9]{0,8}$'
 
 readonly SHARE_DIR="/usr/local/share/tex-template"
-readonly HISTORY_DIR="/commandhistory"
 readonly BASHRC="/home/${USER_NAME}/.bashrc"
 readonly MARKER="# tex-template interactive defaults"
 
 install -d -m 0755 "${SHARE_DIR}"
 install -m 0644 "${SCRIPT_DIR}/shell/interactive.sh" "${SHARE_DIR}/interactive.sh"
-
-install -d -o "${USER_UID}" -g "${USER_GID}" -m 0700 "${HISTORY_DIR}"
 
 # Add the source line once. Rebuilding on top of an old layer stays idempotent.
 if [[ ! -f "${BASHRC}" ]]; then

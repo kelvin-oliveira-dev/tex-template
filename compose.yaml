@@ -19,8 +19,6 @@ services:
     volumes:
       # On SELinux hosts, such as Fedora, use ".:/workspace:z" instead.
       - .:/workspace
-    environment:
-      DOC: ${DOC:-}
-    # Compile the sole document or use DOC from the environment. Engine and
-    # page limits come from each document manifest.
+    # Compile the sole starter document. Engine and page limits come from
+    # src/document.conf.
     command: ["bash", "scripts/build.sh"]

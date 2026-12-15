@@ -7,14 +7,13 @@ case "$-" in
   *) return 0 ;;
 esac
 
-# History: larger, without duplicates, written after every command, and kept in
-# a volume so it survives container rebuilds.
+# History: larger, without duplicates, written after every command. The
+# shell-history feature appends HISTFILE=/dc/shellhistory/.bash_history to
+# this .bashrc after this file is sourced, so it wins in the Dev Container.
+# Plain Docker Compose runs have no history volume and use the default file.
 HISTSIZE=10000
 HISTFILESIZE=20000
 HISTCONTROL=ignoreboth:erasedups
-if [ -d /commandhistory ] && [ -w /commandhistory ]; then
-  HISTFILE=/commandhistory/.bash_history
-fi
 shopt -s histappend cmdhist checkwinsize globstar
 PROMPT_COMMAND="history -a${PROMPT_COMMAND:+;${PROMPT_COMMAND}}"
 

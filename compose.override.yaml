@@ -20,12 +20,12 @@ services:
     volumes:
       # LuaTeX font cache. The first run is slow, later runs reuse the cache.
       - texlive-cache:/home/tex/.cache/texlive
-      # Bash history, so it survives container rebuilds.
-      - shell-history:/commandhistory
+      # No shell-history volume here. The dev container feature mounts
+      # ${devcontainerId}-shellhistory at /dc/shellhistory itself. Plain
+      # Docker Compose does not persist shell history.
     # No command override here. The image starts an interactive shell, and the
     # Dev Container keeps the service alive on its own. For a local watch build,
     # run: docker compose exec tex bash scripts/build.sh --watch
 
 volumes:
   texlive-cache:
-  shell-history:

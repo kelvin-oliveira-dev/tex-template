@@ -32,7 +32,30 @@
   // Dev container features, installed on top of the image. The GitHub CLI helps
   // with pull requests and issues. Dependabot keeps feature versions current.
   "features": {
-    "ghcr.io/devcontainers/features/github-cli:1": {}
+    // common-utils must reuse the image account "tex" (created by
+    // setup-user.sh with the host USER_UID/USER_GID). "automatic" would
+    // resolve the remote user, but pinning the name keeps the UID/GID
+    // ownership from the Dockerfile. Zsh and package upgrades are off:
+    // the image already sets the bash defaults in configure-shell.sh, and
+    // upgrades would make the pinned toolchain image non-reproducible.
+    // Passwordless sudo stays on because shell-history fixes volume
+    // permissions with sudo in its onCreateCommand.
+    "ghcr.io/devcontainers/features/common-utils:2.7.2": {
+      "username": "tex",
+      "userUid": "automatic",
+      "userGid": "automatic",
+      "installZsh": false,
+      "configureZshAsDefaultShell": false,
+      "installOhMyZsh": false,
+      "upgradePackages": false,
+      "sudoers": true
+    },
+    "ghcr.io/devcontainers/features/github-cli:1": {},
+    // shell-history mounts its own volume at /dc/shellhistory and appends
+    // the HISTFILE settings to the remote user's .bashrc. It owns history
+    // persistence in the Dev Container. The image interactive.sh therefore
+    // no longer sets HISTFILE or uses /commandhistory (see compose notes).
+    "ghcr.io/stuartleeks/dev-container-features/shell-history:0": {}
   },
   "customizations": {
     "vscode": {
@@ -53,18 +76,16 @@
         "redhat.vscode-yaml"
       ],
       "settings": {
-        // LaTeX Workshop delegates to scripts/build.sh. The output path uses
-        // the supported %RELATIVE_DIR% placeholder and resolves through the
-        // per-document link created by the build script.
+        // LaTeX Workshop delegates to scripts/build.sh. Building src/main.tex
+        // gives %RELATIVE_DIR% = src, so the %WORKSPACE_FOLDER%/build/src
+        // output folder below matches build/src/main.pdf.
         "latex-workshop.latex.outDir": "%WORKSPACE_FOLDER%/build/%RELATIVE_DIR%",
         "latex-workshop.latex.tools": [
           {
             "name": "tex-template",
             "command": "bash",
             "args": [
-              "scripts/build.sh",
-              "--doc",
-              "%RELATIVE_DIR%"
+              "scripts/build.sh"
             ],
             "cwd": "%WORKSPACE_FOLDER%"
           }
