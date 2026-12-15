@@ -41,11 +41,7 @@ _minted*/
 
 # ---- Generated PDFs: ignored, except PDFs that are source assets ----
 *.pdf
-!shared/**/*.pdf
-!assets/**/*.pdf
-!figures/**/*.pdf
-!documents/**/figures/**/*.pdf
-!examples/**/*.pdf
+!src/**/*.pdf
 
 # ---- Local overrides / secrets (never commit) ----
 .env
@@ -54,8 +50,6 @@ _minted*/
 compose.override.local.yaml
 *.local
 
-# ---- Downloaded templates without redistribution permission ----
-examples/sbc/legacy/
 
 # ---- Vale: downloaded packages (keep your own custom styles) ----
 .vale/styles/*

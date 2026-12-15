@@ -24,25 +24,18 @@ SPDX-PackageDownloadLocation = "https://github.com/kelvin-oliveira-dev/tex-templ
 path = "**"
 SPDX-FileCopyrightText = "2026 Kelvin Oliveira and the tex-template contributors"
 SPDX-License-Identifier = "Apache-2.0 OR MIT"
-
 # Template documentation.
 [[annotations]]
-path = ["README.md", "AGENTS.md", "CONTRIBUTING.md", "CHANGELOG.md", "examples/SOURCES.md", "docs/**"]
+path = ["README.md", "AGENTS.md", "CONTRIBUTING.md", "CHANGELOG.md", "CODE_OF_CONDUCT.md"]
 SPDX-FileCopyrightText = "2026 Kelvin Oliveira and the tex-template contributors"
 SPDX-License-Identifier = "CC-BY-4.0"
 
-# Starter documents and root legal notices. They are dedicated to the public
+# The starter document and root legal notices. They are dedicated to the public
 # domain so anyone can adapt or replace them. In a repository created from this
 # template, change this rule to your own terms.
 [[annotations]]
 path = [
-  "documents/**",
-  "shared/**",
-  "examples/**/document.conf",
-  "examples/generic/**",
-  "examples/arxiv/**",
-  "assets/**",
-  "bib/**",
+  "src/**",
   "LICENSE-APACHE",
   "LICENSE-MIT",
   "COPYRIGHT",
@@ -50,58 +43,11 @@ path = [
 SPDX-FileCopyrightText = "2026 Kelvin Oliveira and the tex-template contributors"
 SPDX-License-Identifier = "CC0-1.0"
 
-# Example templates copied unmodified from TeX Live packages. They keep the
-# upstream copyright and license instead of the starter-document rule.
-[[annotations]]
-path = "examples/ieee/bare_conf.tex"
-precedence = "override"
-SPDX-FileCopyrightText = "2001-2015 Michael Shell"
-SPDX-License-Identifier = "LPPL-1.3c"
-
-[[annotations]]
-path = [
-  "examples/acm/sample-sigconf.tex",
-  "examples/acm/sample-base.bib",
-  "examples/acm/sample-franklin.png",
-  "examples/acm/sampleteaser.pdf",
-]
-precedence = "override"
-SPDX-FileCopyrightText = "2016-2025 Association for Computing Machinery"
-SPDX-License-Identifier = "LPPL-1.3c"
-
-[[annotations]]
-path = "examples/elsevier/elsarticle-template-num.tex"
-precedence = "override"
-SPDX-FileCopyrightText = "2007-2026 Elsevier Ltd"
-SPDX-License-Identifier = "LPPL-1.3c"
-
-# SBC Reviews 2025 files copied unmodified from the upstream repository.
-[[annotations]]
-path = [
-  "examples/sbc/2025/aas_macros.sty",
-  "examples/sbc/2025/apalike-sol.bst",
-  "examples/sbc/2025/refs.bib",
-  "examples/sbc/2025/sol.jpg",
-]
-precedence = "override"
-SPDX-FileCopyrightText = "American Astronomical Society, Oren Patashnik, and 2025 sbc-reviews"
-SPDX-License-Identifier = "MIT"
-
-[[annotations]]
-path = [
-  "examples/sbc/2025/sbcreviews-2025.cls",
-  "examples/sbc/2025/sbcreviews-en.tex",
-  "examples/sbc/2025/sbcreviews-pt.tex",
-]
-precedence = "override"
-SPDX-FileCopyrightText = "Sociedade Brasileira de Computação"
-SPDX-License-Identifier = "CC-BY-4.0"
-
-# Third-party assets. Uncomment and adapt one block for each asset, for example
-# a font.
+# Third-party assets. Add one override block for each third-party file placed
+# under src/, for example a font.
 #
 # [[annotations]]
-# path = "assets/fonts/ExampleFont/**"
+# path = "src/assets/fonts/ExampleFont/**"
 # precedence = "override"
 # SPDX-FileCopyrightText = "Upstream author name"
 # SPDX-License-Identifier = "OFL-1.1"
