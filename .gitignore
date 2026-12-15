@@ -41,9 +41,10 @@ _minted*/
 
 # ---- Generated PDFs: ignored, except PDFs that are source assets ----
 *.pdf
+!shared/**/*.pdf
 !assets/**/*.pdf
 !figures/**/*.pdf
-!src/**/figures/**/*.pdf
+!documents/**/figures/**/*.pdf
 !examples/**/*.pdf
 
 # ---- Local overrides / secrets (never commit) ----

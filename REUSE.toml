@@ -36,7 +36,9 @@ SPDX-License-Identifier = "CC-BY-4.0"
 # template, change this rule to your own terms.
 [[annotations]]
 path = [
-  "src/**",
+  "documents/**",
+  "shared/**",
+  "examples/**/document.conf",
   "assets/**",
   "bib/**",
   "LICENSE-APACHE",
@@ -49,19 +51,24 @@ SPDX-License-Identifier = "CC0-1.0"
 # Example templates copied unmodified from TeX Live packages. They keep the
 # upstream copyright and license instead of the starter-document rule.
 [[annotations]]
-path = "examples/ieee/**"
+path = "examples/ieee/bare_conf.tex"
 precedence = "override"
 SPDX-FileCopyrightText = "2001-2015 Michael Shell"
 SPDX-License-Identifier = "LPPL-1.3c"
 
 [[annotations]]
-path = "examples/acm/**"
+path = [
+  "examples/acm/sample-sigconf.tex",
+  "examples/acm/sample-base.bib",
+  "examples/acm/sample-franklin.png",
+  "examples/acm/sampleteaser.pdf",
+]
 precedence = "override"
 SPDX-FileCopyrightText = "2016-2025 Association for Computing Machinery"
 SPDX-License-Identifier = "LPPL-1.3c"
 
 [[annotations]]
-path = "examples/elsevier/**"
+path = "examples/elsevier/elsarticle-template-num.tex"
 precedence = "override"
 SPDX-FileCopyrightText = "2007-2026 Elsevier Ltd"
 SPDX-License-Identifier = "LPPL-1.3c"

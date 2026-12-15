@@ -19,7 +19,7 @@ after the implementation phases.
 - `shared/tex/`: shared `.sty` and `.cls` files.
 - `shared/bib/`: shared bibliographies.
 - `shared/assets/`: shared images, logos, and fonts.
-- `examples/`: read-only reference templates kept unmodified, grouped by venue. `examples/generic/`
+- `examples/`: reference templates kept unmodified, grouped by venue. `examples/generic/`
   holds original project models.
 - `examples/SOURCES.md`: provenance table for all third-party files.
 - `scripts/`: daily build, lint, package, template, and example scripts.

@@ -1,44 +1,75 @@
 #!/usr/bin/env bash
-# Usage: build.sh [build|watch]
-#   build  Compiles once and stops at the first error. This is the default.
-#   watch  Recompiles on every change until interrupted.
-#
-# Variables, all optional:
-#   ENGINE     lualatex (default) or pdflatex.
-#   MAIN       Main file, relative to the repository root. Default: src/main.tex
-#   MAX_PAGES  Page limit checked after a build. Zero disables it. Default: 0
+# Usage: build.sh [--doc NAME] [--engine ENGINE] [--main FILE]
+#                 [--max-pages NUMBER] [--watch]
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "${SCRIPT_DIR}/../.devcontainer/scripts/lib/common.sh"
+source "${SCRIPT_DIR}/lib/manifest.sh"
+source "${SCRIPT_DIR}/lib/documents.sh"
 
-ROOT_DIR="$(cd "${SCRIPT_DIR}/.." && pwd)"
-cd "${ROOT_DIR}" || die "cannot enter the repository root"
+cli_doc=""
+cli_engine=""
+cli_main=""
+cli_max_pages=""
+watch_mode=0
 
-readonly MODE="${1:-build}"
-ENGINE="${ENGINE:-lualatex}"
-MAIN="${MAIN:-src/main.tex}"
-MAX_PAGES="${MAX_PAGES:-0}"
+while (( $# > 0 )); do
+  case "$1" in
+    --doc)
+      (( $# >= 2 )) || die "--doc requires a value"
+      cli_doc="$2"
+      shift 2
+      ;;
+    --engine)
+      (( $# >= 2 )) || die "--engine requires a value"
+      cli_engine="$2"
+      shift 2
+      ;;
+    --main)
+      (( $# >= 2 )) || die "--main requires a value"
+      cli_main="$2"
+      shift 2
+      ;;
+    --max-pages)
+      (( $# >= 2 )) || die "--max-pages requires a value"
+      cli_max_pages="$2"
+      shift 2
+      ;;
+    --watch)
+      watch_mode=1
+      shift
+      ;;
+    *)
+      die "unknown option: $1"
+      ;;
+  esac
+done
 
-case "${MODE}" in
-  build | watch) ;;
-  *) die "unknown mode, use build or watch" ;;
-esac
+resolve_document "${cli_doc:-${DOC:-}}"
 
-# Only two engines are supported. A fixed list also blocks option injection.
-case "${ENGINE}" in
+main_file="${cli_main:-${MAIN:-${DOC_MANIFEST_MAIN:-main.tex}}}"
+engine="${cli_engine:-${ENGINE:-${DOC_MANIFEST_ENGINE:-lualatex}}}"
+max_pages="${cli_max_pages:-${MAX_PAGES:-${DOC_MANIFEST_MAX_PAGES:-0}}}"
+
+validate_main_value "${main_file}" "effective build options"
+validate_engine_value "${engine}" "effective build options"
+validate_max_pages_value "${max_pages}" "effective build options"
+
+case "${engine}" in
   lualatex) engine_flag="-lualatex" ;;
   pdflatex) engine_flag="-pdf" ;;
-  *) die "unsupported ENGINE, use lualatex or pdflatex" ;;
 esac
 
-# MAIN must be a relative path that ends in .tex, with no leading dash or slash
-# and no parent references. The file must exist.
-require_match MAIN '^[A-Za-z0-9_][A-Za-z0-9_./-]*\.tex$'
-[[ "${MAIN}" != *..* ]] || die "MAIN must not contain parent references"
-[[ -f "${MAIN}" ]] || die "main file not found: ${MAIN} (create it or pass MAIN=path/to/file.tex)"
-require_match MAX_PAGES '^[0-9]{1,5}$'
+main_path="${DOC_DIR}/${main_file}"
+rel_main="${DOC_REL_DIR}/${main_file}"
+if [[ ! -e "${main_path}" ]]; then
+  die "main file not found: ${rel_main} (create it or pass --main path/to/file.tex)"
+fi
+[[ -f "${main_path}" ]] || die "main file is not a regular file: ${rel_main}"
+require_within_repo "${main_path}" "main file"
 
-readonly OUT_DIR="${ROOT_DIR}/build"
+set_document_environment
+readonly OUT_DIR="${DOC_OUT_DIR}"
 mkdir -p "${OUT_DIR}"
 
 # The cd flag runs latexmk from the source folder, so relative paths inside the
@@ -46,17 +77,17 @@ mkdir -p "${OUT_DIR}"
 # absolute for that reason.
 args=("${engine_flag}" -cd "-outdir=${OUT_DIR}" -interaction=nonstopmode -file-line-error -synctex=1)
 
-if [[ "${MODE}" == "watch" ]]; then
-  log "watching ${MAIN}, press Ctrl C to stop"
-  exec latexmk "${args[@]}" -pvc -view=none "${MAIN}"
+if (( watch_mode )); then
+  log "watching ${rel_main}, press Ctrl C to stop"
+  exec latexmk "${args[@]}" -pvc -view=none "${rel_main}"
 fi
 
-latexmk "${args[@]}" -halt-on-error "${MAIN}"
+latexmk "${args[@]}" -halt-on-error "${rel_main}"
 
-PDF_FILE="${OUT_DIR}/$(basename "${MAIN%.tex}").pdf"
+PDF_FILE="${OUT_DIR}/$(basename "${main_file%.tex}").pdf"
 readonly PDF_FILE
 log "PDF written to ${PDF_FILE}"
 
-if (( 10#${MAX_PAGES} > 0 )); then
-  bash "${SCRIPT_DIR}/check-pages.sh" "${PDF_FILE}" "${MAX_PAGES}"
+if (( 10#${max_pages} > 0 )); then
+  bash "${SCRIPT_DIR}/check-pages.sh" "${PDF_FILE}" "${max_pages}"
 fi
