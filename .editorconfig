@@ -1,0 +1,31 @@
+# EditorConfig keeps indentation, line endings and encoding consistent across
+# editors. Specification: https://editorconfig.org
+
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 2
+
+# Two trailing spaces mean a line break in Markdown, so keep them.
+[*.md]
+trim_trailing_whitespace = false
+
+[{Dockerfile,Dockerfile.*}]
+indent_size = 4
+
+[{Makefile,*.mk}]
+indent_style = tab
+
+# The COPYRIGHT file uses a three space hanging indent.
+[COPYRIGHT]
+indent_size = 3
+
+# License texts are copied verbatim. Do not reformat them.
+[{LICENSE-*,LICENSES/*}]
+trim_trailing_whitespace = false
+insert_final_newline = unset

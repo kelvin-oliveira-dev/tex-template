@@ -1,0 +1,31 @@
+# Local development overrides. Compose merges this file automatically.
+# CI should name only compose.yaml on the command line to ignore it.
+#
+# HOST_UID and HOST_GID come from the git-ignored file named .env. Shells do
+# not export UID to child processes, so the value cannot be read directly.
+# The script .devcontainer/scripts/initialize.sh writes both values. The Dev
+# Container runs it for you. Outside the Dev Container, run it once by hand.
+
+services:
+  tex:
+    build:
+      args:
+        USER_UID: ${HOST_UID:-1000}
+        USER_GID: ${HOST_GID:-1000}
+    # Run as the host user so generated files do not belong to root.
+    user: "${HOST_UID:-1000}:${HOST_GID:-1000}"
+    init: true          # reaps leftover processes, because latexmk starts many
+    tty: true
+    stdin_open: true
+    volumes:
+      # LuaTeX font cache. The first run is slow, later runs reuse the cache.
+      - texlive-cache:/home/tex/.cache/texlive
+      # Bash history, so it survives container rebuilds.
+      - shell-history:/commandhistory
+    # No command override here. The image starts an interactive shell, and the
+    # Dev Container keeps the service alive on its own. For a local watch build,
+    # run: docker compose exec tex bash scripts/build.sh watch
+
+volumes:
+  texlive-cache:
+  shell-history:

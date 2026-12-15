@@ -1,0 +1,5 @@
+# ShellCheck project settings. Editors and scripts/lint.sh both read this file.
+# Follow files loaded with source, and resolve their paths from the script folder.
+shell=bash
+external-sources=true
+source-path=SCRIPTDIR

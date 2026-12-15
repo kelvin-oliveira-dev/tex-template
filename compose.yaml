@@ -1,0 +1,29 @@
+# Base Compose file: clean and reproducible. CI should use only this file:
+#   docker compose -f compose.yaml run --rm --build tex
+# Local development settings (user mapping, caches, watch mode) live in
+# compose.override.yaml. Compose merges it automatically when no file is
+# named on the command line.
+
+name: tex-template
+
+services:
+  tex:
+    build:
+      context: .devcontainer
+      dockerfile: Dockerfile
+      args:
+        USER_UID: 1000
+        USER_GID: 1000
+    image: tex-template-tex:local
+    working_dir: /workspace
+    volumes:
+      # On SELinux hosts, such as Fedora, use ".:/workspace:z" instead.
+      - .:/workspace
+    environment:
+      # The host environment or the file named .env can override these values.
+      ENGINE: ${ENGINE:-lualatex}   # lualatex by default, pdflatex as fallback
+      MAIN: ${MAIN:-src/main.tex}
+      MAX_PAGES: ${MAX_PAGES:-0}    # zero means no limit
+    # One clean build into the build folder. The script validates the variables
+    # above, then checks the page limit when one is set.
+    command: ["bash", "scripts/build.sh"]

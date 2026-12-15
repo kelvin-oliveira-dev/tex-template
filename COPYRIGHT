@@ -1,0 +1,94 @@
+                         tex-template - Copyright and License
+              https://github.com/kelvin-oliveira-dev/tex-template
+
+   1. Summary. tex-template is a free, reproducible template repository
+      for LaTeX documents: academic papers, CVs, technical reports, and
+      collaborative writing. Unless section 4 says otherwise, the template
+      infrastructure, build files, and automation scripts are licensed
+      under your choice of:
+
+      (a) the Apache License, Version 2.0; or
+
+      (b) the MIT License.
+
+      Copyright 2026 Kelvin Oliveira and the tex-template contributors.
+
+      Documents you write with this template are your own work. These
+      licenses cover only the template's own files, not your manuscripts,
+      resumes, figures, or bibliographies. In a new document repository,
+      replace or remove this file and update the starter documents rule in
+      REUSE.toml with your own copyright and license terms.
+
+   2. Ownership. Each contributor keeps the copyright on their own work.
+      No Contributor License Agreement (CLA) is required to contribute to
+      this project.
+
+      Unless explicitly stated otherwise, any contribution intentionally
+      submitted for inclusion in this repository is licensed under the
+      terms in section 1 (Apache-2.0 OR MIT). For authorship records, see
+      the version control history and the project contributor records.
+
+   3. Licenses. The default license of tex-template is Apache-2.0 OR MIT,
+      at your option. Section 4 lists the exceptions. The full license
+      texts are in:
+
+      (a) Apache License 2.0: LICENSE-APACHE
+          and LICENSES/Apache-2.0.txt
+
+      (b) MIT License: LICENSE-MIT
+          and LICENSES/MIT.txt
+
+   4. Other Licenses. Some parts of the repository are not under the
+      licenses in section 3. REUSE.toml declares them, or the file itself
+      carries an inline notice:
+
+      (a) Template documentation (README.md, CONTRIBUTING.md, CHANGELOG.md,
+          and docs/**) is licensed under CC-BY-4.0.
+          See LICENSES/CC-BY-4.0.txt.
+
+       (b) Starter documents and root legal notices (src/**, assets/**,
+           bib/**, LICENSE-APACHE, LICENSE-MIT, and COPYRIGHT) are dedicated
+           to the public domain under CC0-1.0, so anyone can adapt or replace
+           them without conditions.
+           See LICENSES/CC0-1.0.txt.
+
+       (c) Reference templates in examples/ come unmodified from TeX Live
+           packages and keep their upstream copyright and license:
+           (i) examples/ieee/** - Copyright 2001-2015 Michael Shell,
+               LPPL-1.3c.
+           (ii) examples/acm/** - Copyright 2016-2025 Association for
+               Computing Machinery, LPPL-1.3c.
+           (iii) examples/elsevier/** - Copyright 2007-2026 Elsevier Ltd,
+               LPPL-1.3c.
+           See LICENSES/LPPL-1.3c.txt.
+
+       (d) Third-party fonts, class files, or dictionaries added to a
+           derived project keep the licenses of their authors.
+
+       The LICENSES directory holds the full text of every license used in
+       the project.
+
+   5. License Tracking. License and copyright metadata for the files in
+      tex-template follows the REUSE Specification, version 3.x
+      (https://reuse.software/spec/). REUSE.toml holds the central rules,
+      so LaTeX source files (.tex, .bib) need no inline SPDX headers. An
+      inline SPDX header, when present, overrides REUSE.toml. To check
+      compliance, run reuse lint.
+
+    6. Third-Party Dependencies. Apart from the reference templates in
+       examples/ (section 4(c)), no third-party software is vendored into
+       this repository. The container image (.devcontainer/Dockerfile)
+       installs external tools as separate programs, and each keeps its own
+       license:
+
+      (a) TeX Live and its build utilities (latexmk, chktex, latexindent,
+          latexpand): each package has its own license, such as LPPL, GPL,
+          or OFL. Run tlmgr info inside the container for details.
+
+      (b) poppler-utils (pdfinfo): GPL-2.0-or-later and GPL-3.0-or-later,
+          depending on the file.
+
+      (c) Vale linter: MIT License.
+
+      (d) REUSE tool: several licenses, including Apache-2.0, CC0-1.0, and
+          GPL-3.0-or-later. See its repository for the full list.

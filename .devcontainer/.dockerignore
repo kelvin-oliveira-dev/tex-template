@@ -1,0 +1,6 @@
+# The build context is the .devcontainer folder. Send only what the Dockerfile
+# uses, which keeps builds fast and keeps stray files out of the image.
+*
+!Dockerfile
+!scripts
+!scripts/**

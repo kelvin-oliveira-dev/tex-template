@@ -1,0 +1,76 @@
+# REUSE configuration for tex-template, REUSE Specification 3.x.
+# Specification: https://reuse.software/spec/
+# Check compliance with: reuse lint
+#
+# This file keeps .tex, .bib and .gitignore free of inline SPDX headers.
+# It must stay consistent with section 4 of the COPYRIGHT file.
+#
+# Rules for editing:
+#   When several annotations match a file, the last one wins, because the
+#   default precedence is closest. Put specific rules after the default rule.
+#   Every license identifier used here needs a text in LICENSES, named after
+#   the identifier. Download all missing texts with: reuse download --all
+#   Files ignored by Git, such as build and dist, are skipped by reuse lint.
+#   An inline SPDX header in a file takes priority over this file.
+
+version = 1
+SPDX-PackageName = "tex-template"
+SPDX-PackageSupplier = "Kelvin Oliveira"
+SPDX-PackageDownloadLocation = "https://github.com/kelvin-oliveira-dev/tex-template"
+
+# Default rule. Infrastructure, build files and scripts use a disjunctive
+# license, in the style of the Rust project.
+[[annotations]]
+path = "**"
+SPDX-FileCopyrightText = "2026 Kelvin Oliveira and the tex-template contributors"
+SPDX-License-Identifier = "Apache-2.0 OR MIT"
+
+# Template documentation.
+[[annotations]]
+path = ["README.md", "CONTRIBUTING.md", "CHANGELOG.md", "docs/**"]
+SPDX-FileCopyrightText = "2026 Kelvin Oliveira and the tex-template contributors"
+SPDX-License-Identifier = "CC-BY-4.0"
+
+# Starter documents and root legal notices. They are dedicated to the public
+# domain so anyone can adapt or replace them. In a repository created from this
+# template, change this rule to your own terms.
+[[annotations]]
+path = [
+  "src/**",
+  "assets/**",
+  "bib/**",
+  "LICENSE-APACHE",
+  "LICENSE-MIT",
+  "COPYRIGHT",
+]
+SPDX-FileCopyrightText = "2026 Kelvin Oliveira and the tex-template contributors"
+SPDX-License-Identifier = "CC0-1.0"
+
+# Example templates copied unmodified from TeX Live packages. They keep the
+# upstream copyright and license instead of the starter-document rule.
+[[annotations]]
+path = "examples/ieee/**"
+precedence = "override"
+SPDX-FileCopyrightText = "2001-2015 Michael Shell"
+SPDX-License-Identifier = "LPPL-1.3c"
+
+[[annotations]]
+path = "examples/acm/**"
+precedence = "override"
+SPDX-FileCopyrightText = "2016-2025 Association for Computing Machinery"
+SPDX-License-Identifier = "LPPL-1.3c"
+
+[[annotations]]
+path = "examples/elsevier/**"
+precedence = "override"
+SPDX-FileCopyrightText = "2007-2026 Elsevier Ltd"
+SPDX-License-Identifier = "LPPL-1.3c"
+
+# Third-party assets. Uncomment and adapt one block for each asset, for example
+# a font.
+#
+# [[annotations]]
+# path = "assets/fonts/ExampleFont/**"
+# precedence = "override"
+# SPDX-FileCopyrightText = "Upstream author name"
+# SPDX-License-Identifier = "OFL-1.1"

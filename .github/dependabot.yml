@@ -1,0 +1,49 @@
+# Dependabot configuration for tex-template.
+#
+# What Dependabot can update here:
+#   The base image in .devcontainer/Dockerfile, through the first FROM line.
+#   The dev container features in .devcontainer/devcontainer.json.
+#   GitHub Actions used by the workflows, when a workflows folder exists.
+#
+# What it cannot update:
+#   The Vale and REUSE versions. They are build arguments, and Dependabot does
+#   not read those. Bump them by hand in the Dockerfile, with the Vale checksum.
+
+version: 2
+
+updates:
+  - package-ecosystem: "docker"
+    directory: "/.devcontainer"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "06:00"
+      timezone: "America/Bahia"
+    commit-message:
+      prefix: "build(docker)"
+    open-pull-requests-limit: 3
+
+  - package-ecosystem: "devcontainers"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "06:00"
+      timezone: "America/Bahia"
+    commit-message:
+      prefix: "build(devcontainer)"
+    open-pull-requests-limit: 3
+
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "06:00"
+      timezone: "America/Bahia"
+    commit-message:
+      prefix: "ci"
+    groups:
+      github-actions:
+        patterns:
+          - "*"

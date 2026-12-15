@@ -1,0 +1,80 @@
+# ---- Build / distribution output ----
+build/
+dist/
+*.zip
+
+# ---- LaTeX intermediates (in case something compiles in-tree) ----
+*.aux
+*.log
+*.bbl
+*.blg
+*.bcf
+*.run.xml
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.synctex(busy)
+*.toc
+*.lof
+*.lot
+*.out
+*.nav
+*.snm
+*.vrb
+*.xdv
+*.idx
+*.ilg
+*.ind
+*.glg
+*.glo
+*.gls
+*.acn
+*.acr
+*.alg
+*.ist
+*.listing
+*.pyg
+*.auxlock
+*-blx.bib
+_minted*/
+.latexmk*/
+
+# ---- Generated PDFs: ignored, except PDFs that are source assets ----
+*.pdf
+!assets/**/*.pdf
+!figures/**/*.pdf
+!src/**/figures/**/*.pdf
+!examples/**/figures/**/*.pdf
+
+# ---- Local overrides / secrets (never commit) ----
+.env
+.env.*
+!.env.example
+compose.override.local.yaml
+*.local
+
+# ---- Vale: downloaded packages (keep your own custom styles) ----
+.vale/styles/*
+!.vale/styles/config/
+!.vale/styles/Custom/
+
+# ---- Python tooling (reuse venvs, etc.) ----
+.venv/
+__pycache__/
+
+# ---- Editors / IDEs ----
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+.idea/
+*.swp
+*.swo
+*~
+\#*\#
+.\#*
+
+# ---- OS files ----
+.DS_Store
+._*
+Thumbs.db
+desktop.ini
