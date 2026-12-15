@@ -27,7 +27,7 @@ SPDX-License-Identifier = "Apache-2.0 OR MIT"
 
 # Template documentation.
 [[annotations]]
-path = ["README.md", "CONTRIBUTING.md", "CHANGELOG.md", "docs/**"]
+path = ["README.md", "CONTRIBUTING.md", "CHANGELOG.md", "examples/SOURCES.md", "docs/**"]
 SPDX-FileCopyrightText = "2026 Kelvin Oliveira and the tex-template contributors"
 SPDX-License-Identifier = "CC-BY-4.0"
 

@@ -1,13 +1,13 @@
 # Architecture
 
-Draft plan for the venue-agnostic refactor. Final decisions are updated after the
-implementation phases.
+Draft plan for the venue-agnostic refactor. This file records final decisions
+after the implementation phases.
 
 ## Goals
 
 1. A new repository user can write and compile a document without reading the
    infrastructure code.
-2. Each responsibility lives in one script. The Makefile only dispatches.
+2. Each responsibility lives in one script. The Makefile dispatches to scripts.
 3. REUSE compliance and third-party provenance stay current.
 4. The same image and tool versions produce the same output on a workstation and
    in CI.
@@ -19,7 +19,7 @@ implementation phases.
 - `shared/tex/`: shared `.sty` and `.cls` files.
 - `shared/bib/`: shared bibliographies.
 - `shared/assets/`: shared images, logos, and fonts.
-- `examples/`: read-only reference templates grouped by venue. `examples/generic/`
+- `examples/`: read-only reference templates kept unmodified, grouped by venue. `examples/generic/`
   holds original project models.
 - `examples/SOURCES.md`: provenance table for all third-party files.
 - `scripts/`: daily build, lint, package, template, and example scripts.
@@ -32,10 +32,10 @@ implementation phases.
 ### Decision D1
 
 Rename `src/` to `documents/` and migrate the current starter to
-`documents/my-document/`. A repository may hold several documents, and `src`
+`documents/my-document/`. A repository may hold two or more documents, and `src`
 suggests program source code.
 
-Discarded alternative: keep `src/` and allow multiple main files inside it. It
+Discarded alternative: keep `src/` and allow more than one main file inside it. It
 would preserve old commands but keep a misleading name and force per-file output
 rules in every script.
 
@@ -43,11 +43,11 @@ rules in every script.
 
 `documents/<slug>/document.conf` is optional and uses a strict line grammar:
 
-- Blank lines and lines starting with `#` are ignored.
+- The parser ignores blank lines and lines that start with `#`.
 - Every other line must match `^[A-Z_]+=[A-Za-z0-9_./-]*$`.
 - Allowed keys: `MAIN`, `ENGINE`, `MAX_PAGES`, `PROFILE`.
-- Unknown keys, duplicate keys, quotes, expansion characters, whitespace, and
-  parent references are rejected.
+- The parser rejects unknown keys, duplicate keys, quotes, expansion characters,
+  whitespace, and parent references.
 - Defaults: `MAIN=main.tex`, `ENGINE=lualatex`, `MAX_PAGES=0`, `PROFILE=none`.
 - Precedence: command line, environment, manifest, default.
 
@@ -70,9 +70,9 @@ injection.
 - `DOC` accepts a slug matching `^[a-z0-9][a-z0-9-]{0,62}$`, which maps to
   `documents/<slug>`.
 - `DOC` may also be a repository-relative path inside `examples/`.
-- With no `DOC`, exactly one document in `documents/` is selected. Multiple
-  documents produce an error listing the valid names.
-- Symlinks that resolve outside the repository are rejected.
+- With no `DOC`, the scripts use the sole document in `documents/` when one
+  exists. Two or more documents produce an error listing the valid names.
+- The scripts reject symlinks that resolve outside the repository.
 
 Compilation receives one environment block:
 
@@ -104,7 +104,7 @@ The Makefile exposes:
 - `make check-examples`
 - `make clean`
 
-The Makefile has no build logic. `TEX_IN_CONTAINER` is defined by the image. When
+The Makefile has no build logic. The image defines `TEX_IN_CONTAINER`. When
 set, targets run local scripts. When unset, they delegate to Docker Compose.
 
 ### Decision D4
@@ -117,7 +117,7 @@ other OCI runtimes and does not prove the project image is active.
 
 ## Manifest scope and third-party files
 
-Third-party files are listed in `examples/SOURCES.md` with official source,
+`examples/SOURCES.md` lists third-party files with official source,
 version or capture date, SPDX license, and SHA-256. `scripts/lint.sh` builds its
 exclusions from that table, so a single list controls editor and command-line
 linting. Third-party files are not edited or reformatted.
@@ -151,8 +151,8 @@ unused figures and local junk and misses shared assets.
 
 ### Decision D7
 
-Include a venue template only when the official source states a redistributable
-license. If the SBC legacy template lacks clear permission, provide
+Include a venue template when the official source states a license that allows
+redistribution. If the SBC legacy template lacks clear permission, provide
 `scripts/fetch-template.sh` and keep the fetched folder ignored by Git.
 
 Discarded alternative: copy files from Overleaf galleries. They are not a
@@ -165,8 +165,8 @@ license source.
   `TEX_IN_CONTAINER=1`.
 - LaTeX Workshop uses per-document output paths that match `build/<slug>`.
 - GitHub Actions has lint and build jobs, pins actions by full SHA with version
-  comments, uses read-only contents permission, cancels superseded runs, and
-  caches Docker layers with buildx.
+  comments, grants read permission for repository contents, cancels superseded
+  runs, and caches Docker layers with buildx.
 
 ### Decision D8
 

@@ -43,7 +43,7 @@
       carries an inline notice:
 
       (a) Template documentation (README.md, CONTRIBUTING.md, CHANGELOG.md,
-          and docs/**) is licensed under CC-BY-4.0.
+          examples/SOURCES.md, and docs/**) is licensed under CC-BY-4.0.
           See LICENSES/CC-BY-4.0.txt.
 
        (b) Starter documents and root legal notices (src/**, assets/**,

@@ -44,7 +44,7 @@ _minted*/
 !assets/**/*.pdf
 !figures/**/*.pdf
 !src/**/figures/**/*.pdf
-!examples/**/figures/**/*.pdf
+!examples/**/*.pdf
 
 # ---- Local overrides / secrets (never commit) ----
 .env

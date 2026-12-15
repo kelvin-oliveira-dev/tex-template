@@ -16,3 +16,4 @@ ACM
 REUSE
 pdfinfo
 latexmk
+buildx
