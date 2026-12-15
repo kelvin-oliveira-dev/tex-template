@@ -56,12 +56,12 @@ jobs:
 
       - name: Run lint checks
         run: |
-          docker compose -f compose.yaml run --rm --no-build tex \
+          docker compose -f compose.yaml run --rm tex \
             bash -c 'vale sync && bash scripts/lint.sh'
 
       - name: Build starter document and package
         run: |
-          docker compose -f compose.yaml run --rm --no-build tex \
+          docker compose -f compose.yaml run --rm tex \
             bash -c 'bash scripts/build.sh && bash scripts/package.sh --profile none'
 
       - name: Upload PDF to GitHub Release

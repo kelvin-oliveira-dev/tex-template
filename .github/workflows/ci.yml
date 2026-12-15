@@ -48,7 +48,7 @@ jobs:
 
       - name: Run lint
         run: |
-          docker compose -f compose.yaml run --rm --no-build tex \
+          docker compose -f compose.yaml run --rm tex \
             bash -c 'vale sync && bash scripts/lint.sh'
 
   build:
@@ -84,7 +84,7 @@ jobs:
 
       - name: Build starter document
         run: |
-          docker compose -f compose.yaml run --rm --no-build tex \
+          docker compose -f compose.yaml run --rm tex \
             bash scripts/build.sh
 
       - name: Upload starter PDF
@@ -97,10 +97,10 @@ jobs:
 
       - name: Package starter document (none profile)
         run: |
-          docker compose -f compose.yaml run --rm --no-build tex \
+          docker compose -f compose.yaml run --rm tex \
             bash scripts/package.sh --profile none
 
       - name: Package starter document (arxiv profile)
         run: |
-          docker compose -f compose.yaml run --rm --no-build tex \
+          docker compose -f compose.yaml run --rm tex \
             bash scripts/package.sh --profile arxiv
