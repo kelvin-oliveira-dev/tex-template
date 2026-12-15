@@ -1,0 +1,86 @@
+\documentclass[11pt]{article}
+
+\usepackage{iftex}
+\ifluatex%
+  \usepackage{fontspec}%
+\else%
+  \usepackage[T1]{fontenc}%
+  \usepackage[utf8]{inputenc}%
+\fi%
+
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xcolor}
+
+\definecolor{accent}{HTML}{1F4E79}
+
+\title{Your Paper Title}
+\author{Your Name\newline Your Institution}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+State the problem, the method, and the main result in four to six sentences.
+Name the evidence readers need to trust the result.
+\end{abstract}
+
+\section{Introduction}
+
+Open with the problem. Say what readers will learn from this paper and why the
+question matters now. Cite the work that frames the problem~\cite{knuth1984a,lamport1994a}.
+
+\section{Methods}
+
+Describe the data, procedure, and analysis in enough detail for another
+researcher to repeat the work. Put long details in an appendix when the main
+text needs to stay short.
+
+\section{Results}
+
+Report the main findings first. Use Figure~\ref{fig:overview} and
+Table~\ref{tab:main} to support the claims in the text.
+
+\begin{figure}[htbp]
+  \centering
+  \fbox{%
+    \parbox[c][3cm][c]{0.72\linewidth}{%
+      \centering
+      Replace this box with your figure.\\[0.4em]
+      \texttt{\textbackslash{}includegraphics\{assets/fig.pdf\}}
+    }%
+  }
+  \caption{Describe what the reader should notice in the figure.}\label{fig:overview}
+\end{figure}
+
+\begin{table}[htbp]
+  \centering
+  \caption{Summarize the main result in one table.}\label{tab:main}
+  \begin{tabular}{lll}
+    \toprule
+    Group & Measure & Result \\
+    \midrule
+    A & Mean & 0.00 \\
+    B & Mean & 0.00 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{Discussion}
+
+Interpret the results. State the limits of the method and the data. Say what
+future work should test next.
+
+\section{Conclusion}
+
+Restate the answer to the opening question. Keep the claim narrow and tie it
+to the evidence shown above.
+
+\bibliographystyle{plain}
+\bibliography{bib/references}
+
+\end{document}
