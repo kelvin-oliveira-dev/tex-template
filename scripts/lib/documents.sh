@@ -67,6 +67,12 @@ resolve_document() {
     path="${REPO_ROOT}/${rel_dir}"
     slug="${name}"
     [[ -d "${path}" ]] || die "document not found: ${name} (expected ${rel_dir})"
+  elif [[ "${requested}" =~ ^documents/([a-z0-9][a-z0-9-]{0,62})$ ]]; then
+    name="${BASH_REMATCH[1]}"
+    rel_dir="documents/${name}"
+    path="${REPO_ROOT}/${rel_dir}"
+    slug="${name}"
+    [[ -d "${path}" ]] || die "document not found: ${name} (expected ${rel_dir})"
   elif [[ "${requested}" == examples/* \
     && "${requested}" =~ ^examples/[A-Za-z0-9_][A-Za-z0-9_./-]*$ \
     && "${requested}" != *..* ]]; then

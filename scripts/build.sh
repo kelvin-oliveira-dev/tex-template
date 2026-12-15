@@ -71,6 +71,21 @@ require_within_repo "${main_path}" "main file"
 set_document_environment
 readonly OUT_DIR="${DOC_OUT_DIR}"
 mkdir -p "${OUT_DIR}"
+# Editor output paths use the folder relative to the workspace. A generated
+# symlink maps those paths onto the canonical per-document output folder.
+editor_link="${REPO_ROOT}/build/${DOC_REL_DIR}"
+if [[ -L "${editor_link}" || ! -e "${editor_link}" ]]; then
+  mkdir -p "$(dirname "${editor_link}")"
+  rel_up=""
+  parent="${DOC_REL_DIR%/*}"
+  rest="${parent}"
+  while :; do
+    rel_up+="../"
+    [[ "${rest}" == */* ]] || break
+    rest="${rest#*/}"
+  done
+  ln -sfn "${rel_up}${DOC_SLUG}" "${editor_link}"
+fi
 
 # The cd flag runs latexmk from the source folder, so relative paths inside the
 # document resolve the same way here and in the editor. The output folder is

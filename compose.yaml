@@ -20,10 +20,7 @@ services:
       # On SELinux hosts, such as Fedora, use ".:/workspace:z" instead.
       - .:/workspace
     environment:
-      # The host environment or the file named .env can override these values.
-      ENGINE: ${ENGINE:-lualatex}   # lualatex by default, pdflatex as fallback
-      MAIN: ${MAIN:-src/main.tex}
-      MAX_PAGES: ${MAX_PAGES:-0}    # zero means no limit
-    # One clean build into the build folder. The script validates the variables
-    # above, then checks the page limit when one is set.
+      DOC: ${DOC:-}
+    # Compile the sole document or use DOC from the environment. Engine and
+    # page limits come from each document manifest.
     command: ["bash", "scripts/build.sh"]

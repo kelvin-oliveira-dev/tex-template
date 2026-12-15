@@ -24,7 +24,7 @@ services:
       - shell-history:/commandhistory
     # No command override here. The image starts an interactive shell, and the
     # Dev Container keeps the service alive on its own. For a local watch build,
-    # run: docker compose exec tex bash scripts/build.sh watch
+    # run: docker compose exec tex bash scripts/build.sh --watch
 
 volumes:
   texlive-cache:

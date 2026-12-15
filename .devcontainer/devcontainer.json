@@ -53,49 +53,27 @@
         "redhat.vscode-yaml"
       ],
       "settings": {
-        // LaTeX Workshop: build with latexmk only, output in the build folder.
-        // The cd flag runs from the source folder so relative paths in the
-        // document resolve the same way as in scripts/build.sh.
-        "latex-workshop.latex.outDir": "%WORKSPACE_FOLDER%/build",
+        // LaTeX Workshop delegates to scripts/build.sh. The output path uses
+        // the supported %RELATIVE_DIR% placeholder and resolves through the
+        // per-document link created by the build script.
+        "latex-workshop.latex.outDir": "%WORKSPACE_FOLDER%/build/%RELATIVE_DIR%",
         "latex-workshop.latex.tools": [
           {
-            "name": "latexmk-lualatex",
-            "command": "latexmk",
+            "name": "tex-template",
+            "command": "bash",
             "args": [
-              "-lualatex",
-              "-cd",
-              "-synctex=1",
-              "-interaction=nonstopmode",
-              "-file-line-error",
-              "-outdir=%OUTDIR%",
-              "%DOC%"
-            ]
-          },
-          {
-            "name": "latexmk-pdflatex",
-            "command": "latexmk",
-            "args": [
-              "-pdf",
-              "-cd",
-              "-synctex=1",
-              "-interaction=nonstopmode",
-              "-file-line-error",
-              "-outdir=%OUTDIR%",
-              "%DOC%"
-            ]
+              "scripts/build.sh",
+              "--doc",
+              "%RELATIVE_DIR%"
+            ],
+            "cwd": "%WORKSPACE_FOLDER%"
           }
         ],
         "latex-workshop.latex.recipes": [
           {
-            "name": "latexmk (LuaLaTeX)",
+            "name": "tex-template",
             "tools": [
-              "latexmk-lualatex"
-            ]
-          },
-          {
-            "name": "latexmk (pdfLaTeX)",
-            "tools": [
-              "latexmk-pdflatex"
+              "tex-template"
             ]
           }
         ],

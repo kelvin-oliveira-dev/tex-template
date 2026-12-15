@@ -61,6 +61,9 @@ RUN --mount=type=bind,source=scripts,target=/opt/scripts,readonly \
 # in compose.override.yaml, so change both together.
 ENV TEXMFVAR=/home/${USER_NAME}/.cache/texlive
 
+# Tells the Makefile to run local scripts instead of calling Docker Compose.
+ENV TEX_IN_CONTAINER=1
+
 RUN --mount=type=bind,source=scripts,target=/opt/scripts,readonly \
     bash /opt/scripts/setup-user.sh
 
