@@ -1,0 +1,98 @@
+name: CI
+
+"on":
+  push:
+    branches:
+      - main
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - name: Record runner identity
+        id: runner
+        run: |
+          echo "uid=$(id -u)" >> "${GITHUB_OUTPUT}"
+          echo "gid=$(id -g)" >> "${GITHUB_OUTPUT}"
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@b5ca514318bd6ebac0fb2aedd5d36ec1b5c232a2 # v3.10.0
+
+      - name: Build toolchain image
+        uses: docker/build-push-action@ca052bb54ab0790a636c9b5f226502c73d547a25 # v6.10.0
+        with:
+          context: .devcontainer
+          file: .devcontainer/Dockerfile
+          tags: tex-template-tex:local
+          load: true
+          push: false
+          build-args: |
+            USER_UID=${{ steps.runner.outputs.uid }}
+            USER_GID=${{ steps.runner.outputs.gid }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Run lint
+        run: |
+          docker compose -f compose.yaml run --rm --no-build tex \
+            bash -c 'vale sync && bash scripts/lint.sh'
+
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - name: Record runner identity
+        id: runner
+        run: |
+          echo "uid=$(id -u)" >> "${GITHUB_OUTPUT}"
+          echo "gid=$(id -g)" >> "${GITHUB_OUTPUT}"
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@b5ca514318bd6ebac0fb2aedd5d36ec1b5c232a2 # v3.10.0
+
+      - name: Build toolchain image
+        uses: docker/build-push-action@ca052bb54ab0790a636c9b5f226502c73d547a25 # v6.10.0
+        with:
+          context: .devcontainer
+          file: .devcontainer/Dockerfile
+          tags: tex-template-tex:local
+          load: true
+          push: false
+          build-args: |
+            USER_UID=${{ steps.runner.outputs.uid }}
+            USER_GID=${{ steps.runner.outputs.gid }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Build starter document
+        run: |
+          docker compose -f compose.yaml run --rm --no-build tex \
+            bash scripts/build.sh
+
+      - name: Build example templates
+        run: |
+          docker compose -f compose.yaml run --rm --no-build tex \
+            bash scripts/check-examples.sh
+
+      - name: Package arXiv example
+        run: |
+          docker compose -f compose.yaml run --rm --no-build tex \
+            bash scripts/package.sh --doc examples/arxiv

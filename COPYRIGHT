@@ -42,9 +42,9 @@
       licenses in section 3. REUSE.toml declares them, or the file itself
       carries an inline notice:
 
-      (a) Template documentation (README.md, CONTRIBUTING.md, CHANGELOG.md,
-          examples/SOURCES.md, and docs/**) is licensed under CC-BY-4.0.
-          See LICENSES/CC-BY-4.0.txt.
+      (a) Template documentation (README.md, AGENTS.md, CONTRIBUTING.md,
+          CHANGELOG.md, examples/SOURCES.md, and docs/**) is licensed under
+          CC-BY-4.0. See LICENSES/CC-BY-4.0.txt.
 
        (b) Starter documents and root legal notices (documents/**,
            shared/**, examples/**/document.conf, examples/generic/**,
