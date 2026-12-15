@@ -87,12 +87,20 @@ jobs:
           docker compose -f compose.yaml run --rm --no-build tex \
             bash scripts/build.sh
 
-      - name: Build example templates
-        run: |
-          docker compose -f compose.yaml run --rm --no-build tex \
-            bash scripts/check-examples.sh
+      - name: Upload starter PDF
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: main-pdf
+          path: build/src/main.pdf
+          if-no-files-found: error
+          retention-days: 7
 
-      - name: Package arXiv example
+      - name: Package starter document (none profile)
         run: |
           docker compose -f compose.yaml run --rm --no-build tex \
-            bash scripts/package.sh --doc examples/arxiv
+            bash scripts/package.sh --profile none
+
+      - name: Package starter document (arxiv profile)
+        run: |
+          docker compose -f compose.yaml run --rm --no-build tex \
+            bash scripts/package.sh --profile arxiv
