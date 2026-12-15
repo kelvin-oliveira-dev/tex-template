@@ -1,0 +1,62 @@
+\documentclass[11pt]{article}
+
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage[hidelinks]{hyperref}
+
+\title{A Minimal arXiv-Ready Article}
+
+\author{Autor Exemplo\thanks{Universidade Exemplo, São Paulo, Brasil.}}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+This original example shows a small article that can be compiled from source
+and packaged for arXiv. It uses a local figure and a local bibliography so the
+source archive includes every required file.
+\end{abstract}
+
+\section{Introduction}
+
+The document is a starting point for a preprint. Keep the main file small and
+move long sections into local files when needed. Citations such as~\cite{lamport1994}
+and~\cite{knuth1984} exercise the bibliography workflow.
+
+\section{Figure and table}
+
+Figure~\ref{fig:box} shows a generated image stored next to the source. The
+image is an original project asset and may be replaced with your own figure.
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=0.5\linewidth]{figure.pdf}
+  \caption{A simple generated figure for the arXiv example.}\label{fig:box}
+\end{figure}
+
+\begin{table}[ht]
+  \centering
+  \caption{A compact table with two columns.}\label{tab:example}
+  \begin{tabular}{ll}
+    \toprule
+    Item & Value \\
+    \midrule
+    Engine & LuaLaTeX \\
+    Profile & arXiv \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{Conclusion}
+
+Run the build and packaging commands from the repository documentation. The
+resulting source archive keeps the main file, the figure, the generated
+bibliography, and the recorded dependencies.
+
+\bibliographystyle{plain}
+\bibliography{refs}
+
+\end{document}

@@ -26,6 +26,7 @@ requires it.
 | Generic article | `examples/generic/article` | LuaLaTeX | Original project model, CC0-1.0 | Replace placeholders, add bibliography and figures, set `MAX_PAGES` if needed. |
 | Generic report | `examples/generic/report` | LuaLaTeX | Original project model, CC0-1.0 | Choose report structure and cover details for your institution. |
 | Generic CV | `examples/generic/cv` | LuaLaTeX | Original project model, CC0-1.0 | Replace contact details and confirm ATS requirements. |
+| arXiv preprint | `examples/arxiv` | LuaLaTeX | Original project model, CC0-1.0 | Use `make package DOC=examples/arxiv PROFILE=arxiv`; check the current arXiv submission rules and include the generated `.bbl`. |
 | IEEE conference | `examples/ieee` | pdfLaTeX | TeX Live 2025 `IEEEtran`, LPPL-1.3c | Use the current IEEE conference template and page limit, check author block and copyright notice. |
 | ACM proceedings | `examples/acm` | LuaLaTeX | TeX Live 2025 `acmart`, LPPL-1.3c | Check the current ACM workflow, rights form, CCS concepts, and page limit. |
 | Elsevier | `examples/elsevier` | LuaLaTeX | TeX Live 2025 `elsarticle`, LPPL-1.3c | Check the journal guide for reference style, highlights, and declarations. |
@@ -39,6 +40,20 @@ requires it.
 The generic models are original project files under CC0-1.0. They have no
 third-party provenance or attribution duties. They are the safest base for a
 new document that does not require a venue class.
+
+### arXiv
+
+The `examples/arxiv` model is an original CC0-1.0 article with a local
+bibliography and figure. The manifest selects the `arxiv` packaging profile.
+Run `make package DOC=examples/arxiv` to build the source archive; pass
+`PROFILE=arxiv` when packaging a document whose manifest uses the default
+profile.
+
+The profile rebuilds from source, reads the `.fls` recorder output, includes
+recorded local dependencies and the generated `.bbl`, rejects dependencies
+outside the repository, and omits intermediate files. Review the printed PASS
+and WARN lines before submission, then check the current arXiv rules for file
+names, class files, and bibliography handling.
 
 ### IEEE
 

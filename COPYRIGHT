@@ -48,9 +48,10 @@
 
        (b) Starter documents and root legal notices (documents/**,
            shared/**, examples/**/document.conf, examples/generic/**,
-           assets/**, bib/**, LICENSE-APACHE, LICENSE-MIT, and COPYRIGHT)
-           are dedicated to the public domain under CC0-1.0, so anyone can
-           adapt or replace them without conditions.
+           examples/arxiv/**, assets/**, bib/**, LICENSE-APACHE,
+           LICENSE-MIT, and COPYRIGHT) are dedicated to the public domain
+           under CC0-1.0, so anyone can adapt or replace them without
+           conditions.
            See LICENSES/CC0-1.0.txt.
 
        (c) Reference templates in examples/ come unmodified from upstream

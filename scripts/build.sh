@@ -90,7 +90,7 @@ fi
 # The cd flag runs latexmk from the source folder, so relative paths inside the
 # document resolve the same way here and in the editor. The output folder is
 # absolute for that reason.
-args=("${engine_flag}" -cd "-outdir=${OUT_DIR}" -interaction=nonstopmode -file-line-error -synctex=1)
+args=("${engine_flag}" -cd "-outdir=${OUT_DIR}" -interaction=nonstopmode -file-line-error -recorder -synctex=1)
 
 if (( watch_mode )); then
   log "watching ${rel_main}, press Ctrl C to stop"
