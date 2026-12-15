@@ -1,219 +1,177 @@
 # tex-template
 
-A small LaTeX repository for academic papers, technical reports, and resumes.
-It builds with LuaLaTeX by default and with pdfLaTeX when needed. The
-development container supplies TeX Live 2025, linters, and the required tools.
+A starter template for writing a paper, a report, or a CV with LaTeX.
+You write one document, `src/main.tex`. You build it with one command.
+The PDF comes out ready to read, share, or submit.
 
-## Quick start
+You do not need to install TeX on your own computer. The project runs inside
+a container that already has every tool installed.
 
-1. Open the repository in a Dev Container. In VS Code, run
-   **Dev Containers: Reopen in Container**. With the Dev Container CLI, run
-   `devcontainer up --workspace-folder .` and then connect to the container.
-2. List the available documents and examples with `make list`.
-3. Edit `documents/my-document/main.tex` or create a new document.
-4. Run `make build DOC=my-document`.
+## Start here
 
-The PDF appears at `build/my-document/main.pdf`. When the repository has one
-document, `DOC` is optional.
+Pick the setup that fits your computer. Pick one.
 
-Outside the Dev Container, run `.devcontainer/scripts/initialize.sh` once, then
-use `docker compose run --rm tex make build`.
+### Option A: VS Code with the Dev Container (recommended)
 
-## Common commands
+1. Install [Docker](https://www.docker.com/) and
+   [VS Code](https://code.visualstudio.com/).
+2. Open this folder in VS Code.
+3. Run **Dev Containers: Reopen in Container** from the command palette
+   (Ctrl+Shift+P).
+4. Wait for the container to finish starting. It installs TeX Live and the
+   checking tools for you.
+5. Open `src/main.tex`, write your document, and run `make build`.
 
-Run these commands inside the Dev Container. The container sets
-`TEX_IN_CONTAINER=1`, so the Makefile runs local scripts.
+### Option B: Docker, no editor setup
 
-| Command | Effect |
+1. Install [Docker](https://www.docker.com/).
+2. Run `.devcontainer/scripts/initialize.sh` once. It records your user IDs
+   so built files get the right owner on your computer.
+3. Run `docker compose run --rm tex make build`.
+
+### Option C: TeX Live already installed
+
+If `latexmk`, `git`, Python 3, and `unzip` are already on your computer,
+skip the container steps and run `TEX_IN_CONTAINER=1 make build`.
+
+## Commands you will use
+
+Run these from the project folder, inside the container.
+
+| Command | What it does |
 | --- | --- |
-| `make list` | List documents and example models with their settings. |
-| `make new DOC=<slug> FROM=<template>` | Copy a model into `documents/<slug>/`. |
-| `make build DOC=<slug>` | Compile a document to `build/<slug>/`. |
-| `make watch DOC=<slug>` | Recompile when source files change. |
-| `make lint` | Run chktex, Vale, `reuse lint`, and shellcheck. |
-| `make check-examples` | Compile every example model. |
-| `make package DOC=<slug> PROFILE=<profile>` | Build a distribution ZIP in `dist/`. |
-| `make clean` | Remove `build/` and `dist/`. |
-| `make help` | Show targets and variable names. |
+| `make build` | Builds `src/main.tex` and saves the PDF as `build/src/main.pdf`. |
+| `make watch` | Rebuilds every time you save a file. Press Ctrl+C to stop. |
+| `make lint` | Checks your LaTeX, your spelling and style, and your license files. |
+| `make package PROFILE=none` | Makes `dist/main.zip` with your sources and the PDF. |
+| `make package PROFILE=arxiv` | Makes a smaller source zip for arXiv. |
+| `make clean` | Deletes the `build/` and `dist/` folders. |
+| `make help` | Shows the list of commands. |
 
-Variables such as `ENGINE`, `MAX_PAGES`, `MAIN`, and `PROFILE` override the
-document manifest for one command.
+`make build` and `make watch` rebuild the PDF on every run. After a failed
+build, run `make clean` and build again. Old helper files are the usual cause
+of strange errors.
 
-## Documents
+## Write your document
 
-Each document lives in its own folder under `documents/`:
+The starter file `src/main.tex` is a short article. It has a title, an
+abstract, sections, one figure placeholder, one table, and a references list.
+Replace the text with your own. Keep the headings if they help you. Delete
+them if they do not.
+
+Put each kind of file in its own folder:
 
 ```text
-documents/paper/
-  document.conf
-  main.tex
-  refs.bib
-  figures/
+src/
+  main.tex          your document
+  document.conf     build settings (see below)
+  bib/              reference lists (.bib files)
+  assets/           figures and images
+  tex/              your own LaTeX packages, if you need any
 ```
 
-Create a document from an original or venue model:
+To add a figure, save it in `src/assets/` and refer to it from your text.
+To cite a source, add it to a `.bib` file in `src/bib/` and cite its key in
+your text, like this:
 
-```bash
-make new DOC=paper FROM=generic/article
-make build DOC=paper
+```latex
+\bibliography{bib/references}
 ```
 
-`document.conf` is optional and uses a strict line grammar:
+Accented characters work in both engines. LuaLaTeX reads UTF-8 directly.
+pdfLaTeX uses the T1 font encoding set in the starter file.
+
+### Build settings
+
+Most documents never need to change `src/document.conf`. It holds four
+settings:
 
 ```ini
-MAIN=main.tex
+MAIN=src/main.tex
 ENGINE=lualatex
-MAX_PAGES=12
+MAX_PAGES=0
 PROFILE=none
 ```
 
-- `MAIN` is relative to the document folder and ends in `.tex`.
-- `ENGINE` is `lualatex` or `pdflatex`.
-- `MAX_PAGES=0` disables the page check.
-- `PROFILE` is `none` or `arxiv`.
+- `MAIN` is the file to build. Leave it as `src/main.tex`.
+- `ENGINE` is `lualatex` (default) or `pdflatex`.
+- `MAX_PAGES` limits the number of pages. `0` means no limit. For an
+  8-page limit, run `make build MAX_PAGES=8` or set the value here.
+- `PROFILE` is the default package type: `none` or `arxiv`.
 
-Command-line values override environment variables, which override the
-manifest, which overrides defaults. The parser rejects unknown keys, duplicate
-keys, quotes, expansion characters, whitespace, and parent references.
+A command-line value beats `document.conf` for that one run. For example,
+`make package PROFILE=arxiv` builds an arXiv zip without changing the file.
 
-Put shared classes and packages in `shared/tex/`, shared bibliographies in
-`shared/bib/`, and shared images in `shared/assets/`. The build adds those
-folders to `TEXINPUTS` and `BIBINPUTS`.
+## Check your document
 
-### Writing text and bibliographies
+Run `make lint` before you share or submit your work. It runs four checks:
 
-The starter files support UTF-8 and accented characters in both engines.
-LuaLaTeX uses `fontspec`; pdfLaTeX uses T1 fonts and `inputenc`.
+- LaTeX mistakes that often break the layout, such as a missing space
+  before a reference.
+- Spelling and style in your Markdown and LaTeX files.
+- License information for every file in the project.
+- Errors in the shell scripts.
 
-Place a local `.bib` file next to the main file. `latexmk` runs BibTeX and
-biber automatically.
+The check prints the file and line for each problem. Fix the problem, then
+run `make lint` again. Warnings about word choice are suggestions. Errors
+stop the check with a nonzero result, and the release workflow will
+not publish a tree with errors.
 
-BibTeX example:
+## Package and share
 
-```latex
-\bibliographystyle{plain}
-\bibliography{references}
-```
-
-biber example:
-
-```latex
-\usepackage[backend=biber]{biblatex}
-\addbibresource{references.bib}
-```
-
-### Page limits
-
-Pass `MAX_PAGES` or set it in `document.conf`. The build checks the PDF page
-count with `pdfinfo` after compilation. A limit of `0` disables the check:
+To send your work to a journal, a conference, or a colleague, build a zip:
 
 ```bash
-make build DOC=paper MAX_PAGES=8
+make package
 ```
 
-## Examples
+The zip (`dist/main.zip`) contains your sources, your figures and reference
+files, and the finished PDF. For arXiv, run `make package PROFILE=arxiv`
+instead. That zip holds the source files arXiv needs to rebuild the
+paper, including the generated bibliography file.
 
-`examples/` holds reference models. Generic and arXiv models use original
-project files under CC0-1.0. Venue templates keep their upstream licenses; see
-`COPYRIGHT`, `REUSE.toml`, and `examples/SOURCES.md`.
+## Releases
 
-| Folder | Model | Engine | Notes |
-| --- | --- | --- | --- |
-| `examples/generic/article` | Article | LuaLaTeX | Original starter model. |
-| `examples/generic/report` | Report | LuaLaTeX | Original report structure. |
-| `examples/generic/cv` | CV | LuaLaTeX | Original resume layout. |
-| `examples/arxiv` | arXiv preprint | LuaLaTeX | Local figure, bibliography, and `arxiv` package profile. |
-| `examples/ieee` | IEEE conference | pdfLaTeX | TeX Live 2025 `IEEEtran`. |
-| `examples/acm` | ACM proceedings | LuaLaTeX | TeX Live 2025 `acmart`. |
-| `examples/elsevier` | Elsevier article | LuaLaTeX | TeX Live 2025 `elsarticle`. |
-| `examples/sbc/2025` | SBC Reviews 2025 | LuaLaTeX | Original SBC Reviews template files under MIT and CC-BY-4.0. |
-| `examples/sbc/legacy` | Legacy SBC conference | pdfLaTeX | Downloaded on demand by `scripts/fetch-template.sh`; ignored by Git. |
+Maintainers publish a GitHub Release for a version tag. The release workflow
+then runs the lint checks, builds the PDF, and attaches `main.pdf` and
+`main.zip` to the release. If the lint checks fail, the workflow
+publishes nothing.
 
-Use these commands to inspect or compile the examples:
-
-```bash
-make list
-make build DOC=examples/arxiv
-make check-examples
-bash scripts/fetch-template.sh sbc-legacy
-make build DOC=examples/sbc/legacy
-```
-
-The IEEE example expects pdfLaTeX; its manifest sets the engine. The ACM and
-Elsevier samples may print upstream warnings about a `\balance` call and a
-repeated `fig1` label; the PDF still builds. `make lint` skips third-party
-files listed in `examples/SOURCES.md` because they keep their original wording
-and formatting.
-
-To start a document from an example, use `make new DOC=paper FROM=arxiv` or
-pass a path such as `FROM=sbc/2025`. The command copies the model and prints a
-license warning when the source contains third-party files.
-
-## Packaging
-
-Packaging builds a source archive for submission or sharing:
-
-```bash
-make package DOC=paper
-make package DOC=paper PROFILE=arxiv
-make package DOC=examples/arxiv
-```
-
-The `none` profile includes source files, the built PDF, and local
-dependencies recorded by `latexmk`. The `arxiv` profile rebuilds from source,
-includes the main file, recorded dependencies, and the generated `.bbl`, and
-omits intermediate files.
-
-The script prints `PASS`, `WARN`, and `FAIL` lines on stdout and the final
-archive path on the last line. Logs go to stderr. `dist/<slug>.zip` holds a
-`none` package; `dist/<slug>-arxiv.zip` holds an `arxiv` package. The script
-rejects symlinks, path traversal, archive path collisions, and dependencies
-outside the document or shared folders. ZIP entries use fixed timestamps and
-UTF-8 names.
+Everyday pushes to `main` also build a preview PDF. You can download it from
+the run page under Artifacts. GitHub deletes preview files after 7 days.
 
 ## Project layout
 
-- `documents/`: your documents, one folder per slug.
-- `shared/`: shared LaTeX packages, bibliographies, and assets.
-- `examples/`: original models and third-party venue templates.
-- `examples/SOURCES.md`: origin, version, license, and SHA-256 for third-party files.
-- `scripts/`: build, list, lint, package, fetch, and scaffold scripts.
-- `Makefile`: short entry points that dispatch to scripts.
-- `docs/`: architecture, venue notes, and collaboration guide.
-- `build/`: generated PDFs and LaTeX intermediate files.
-- `dist/`: generated packages.
-- `.devcontainer/`: the toolchain image and container setup.
-- `.github/workflows/ci.yml`: lint and build jobs.
-- `COPYRIGHT`, `LICENSES/`, `REUSE.toml`: copyright and license metadata.
+```text
+src/                        your document and its files
+scripts/                    build, check, and package scripts
+Makefile                    the make commands listed above
+.env.example                example user IDs for Docker Compose
+.github/workflows/         continuous integration and release workflows
+.devcontainer/              the container image and its setup scripts
+CODE_OF_CONDUCT.md          community rules
+CONTRIBUTING.md             how to contribute
+CHANGELOG.md                record of changes by version
+COPYRIGHT, LICENSES/, REUSE.toml   license information for every file
+build/, dist/               build output (deleted by make clean)
+```
 
-## Checks
+## If something goes wrong
 
-`make lint` runs four checks:
-
-- `chktex` for LaTeX warnings in project source files.
-- `vale` for Markdown prose and LaTeX checks that do not depend on language.
-- `reuse lint` for license metadata.
-- `shellcheck` for shell scripts.
-
-`make check-examples` compiles every example that has a `document.conf`.
-GitHub Actions runs lint, starter build, example builds, and arXiv packaging in
-the same toolchain image.
-
-## Troubleshooting
-
-- `document not found`: check `make list`, or pass `DOC=<slug>` for the
-  intended document.
-- `main file not found`: check `MAIN` in `document.conf` and the document path.
-- The build uses an old auxiliary file: run `make clean` and build again.
-- The page check fails: raise `MAX_PAGES`, or set `MAX_PAGES=0` to disable it.
-- The container does not start: confirm that Docker is running, then rebuild
-  the container with **Dev Containers: Rebuild Container**.
-- `sbc-legacy` conflicts: pass `--force` to `scripts/fetch-template.sh` when
-  you want a fresh copy.
+- **`main file not found`** — check that `src/main.tex` exists and that
+  `MAIN` in `src/document.conf` reads `src/main.tex`.
+- **The build uses old files** — run `make clean`, then `make build` again.
+- **The page check fails** — raise `MAX_PAGES`, or set it to `0` to turn
+  the check off.
+- **The container does not start** — check that Docker is running. Then
+  rebuild the container from VS Code with
+  **Dev Containers: Rebuild Container**.
+- **Files in `build/` belong to the wrong user** — run
+  `.devcontainer/scripts/initialize.sh` once and rebuild the container.
 
 ## License
 
-Template infrastructure uses Apache-2.0 or MIT. Starter documents and original
-examples use CC0-1.0. Documentation uses CC-BY-4.0. Venue templates keep their
-upstream licenses, including LPPL-1.3c, MIT, and CC-BY-4.0. Read `COPYRIGHT` for
-the full breakdown. Documents you write belong to you.
+The template tools and scripts use Apache-2.0 or MIT, at your choice. The
+starter document in `src/` uses CC0-1.0, so you can adapt or replace it
+without conditions. Documentation uses CC-BY-4.0. See `COPYRIGHT` for the
+details. The document you write is yours.
