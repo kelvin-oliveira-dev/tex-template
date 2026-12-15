@@ -42,6 +42,18 @@ readonly PACKAGES=(
 
 export DEBIAN_FRONTEND=noninteractive
 
+# The TeX Live image mixes a bookworm line into /etc/apt/sources.list, while
+# the system itself is Debian testing (see sources.list.d). Two suites make
+# apt pick incompatible versions (bookworm libssl3 against testing
+# libssl3t64), which breaks later apt installs such as dev container
+# features. Keep only the testing suite the base system already uses.
+if [[ -f /etc/apt/sources.list ]]; then
+  tmp_sources="$(mktemp)"
+  grep -v 'bookworm' /etc/apt/sources.list > "${tmp_sources}" || true
+  cat "${tmp_sources}" > /etc/apt/sources.list
+  rm -f "${tmp_sources}"
+fi
+
 log "installing ${#PACKAGES[@]} packages"
 apt-get update
 apt-get install --yes --no-install-recommends "${PACKAGES[@]}"
