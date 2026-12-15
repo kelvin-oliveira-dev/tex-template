@@ -74,6 +74,28 @@ precedence = "override"
 SPDX-FileCopyrightText = "2007-2026 Elsevier Ltd"
 SPDX-License-Identifier = "LPPL-1.3c"
 
+# SBC Reviews 2025 files copied unmodified from the upstream repository.
+[[annotations]]
+path = [
+  "examples/sbc/2025/aas_macros.sty",
+  "examples/sbc/2025/apalike-sol.bst",
+  "examples/sbc/2025/refs.bib",
+  "examples/sbc/2025/sol.jpg",
+]
+precedence = "override"
+SPDX-FileCopyrightText = "American Astronomical Society, Oren Patashnik, and 2025 sbc-reviews"
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = [
+  "examples/sbc/2025/sbcreviews-2025.cls",
+  "examples/sbc/2025/sbcreviews-en.tex",
+  "examples/sbc/2025/sbcreviews-pt.tex",
+]
+precedence = "override"
+SPDX-FileCopyrightText = "Sociedade Brasileira de Computação"
+SPDX-License-Identifier = "CC-BY-4.0"
+
 # Third-party assets. Uncomment and adapt one block for each asset, for example
 # a font.
 #

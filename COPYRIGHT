@@ -46,23 +46,39 @@
           examples/SOURCES.md, and docs/**) is licensed under CC-BY-4.0.
           See LICENSES/CC-BY-4.0.txt.
 
-       (b) Starter documents and root legal notices (src/**, assets/**,
-           bib/**, LICENSE-APACHE, LICENSE-MIT, and COPYRIGHT) are dedicated
-           to the public domain under CC0-1.0, so anyone can adapt or replace
-           them without conditions.
+       (b) Starter documents and root legal notices (documents/**,
+           shared/**, examples/**/document.conf, examples/generic/**,
+           assets/**, bib/**, LICENSE-APACHE, LICENSE-MIT, and COPYRIGHT)
+           are dedicated to the public domain under CC0-1.0, so anyone can
+           adapt or replace them without conditions.
            See LICENSES/CC0-1.0.txt.
 
-       (c) Reference templates in examples/ come unmodified from TeX Live
-           packages and keep their upstream copyright and license:
+       (c) Reference templates in examples/ come unmodified from upstream
+           sources and keep their copyright and license:
            (i) examples/ieee/** - Copyright 2001-2015 Michael Shell,
                LPPL-1.3c.
            (ii) examples/acm/** - Copyright 2016-2025 Association for
                Computing Machinery, LPPL-1.3c.
            (iii) examples/elsevier/** - Copyright 2007-2026 Elsevier Ltd,
                LPPL-1.3c.
-           See LICENSES/LPPL-1.3c.txt.
+           (iv) examples/sbc/2025/aas_macros.sty,
+               examples/sbc/2025/apalike-sol.bst, examples/sbc/2025/refs.bib,
+               and examples/sbc/2025/sol.jpg - Copyright American
+               Astronomical Society, Oren Patashnik, and 2025 sbc-reviews,
+               MIT.
+           (v) examples/sbc/2025/sbcreviews-2025.cls,
+               examples/sbc/2025/sbcreviews-en.tex, and
+               examples/sbc/2025/sbcreviews-pt.tex - Copyright Sociedade
+               Brasileira de Computação, CC-BY-4.0.
+           See LICENSES/LPPL-1.3c.txt, LICENSES/MIT.txt, and
+           LICENSES/CC-BY-4.0.txt.
 
-       (d) Third-party fonts, class files, or dictionaries added to a
+       (d) examples/sbc/legacy/** is downloaded on demand by
+           scripts/fetch-template.sh and is not distributed with this
+           repository. The official SBC package has no stated redistribution
+           license; keep the downloaded files unmodified.
+
+       (e) Third-party fonts, class files, or dictionaries added to a
            derived project keep the licenses of their authors.
 
        The LICENSES directory holds the full text of every license used in
@@ -76,10 +92,11 @@
       compliance, run reuse lint.
 
     6. Third-Party Dependencies. Apart from the reference templates in
-       examples/ (section 4(c)), no third-party software is vendored into
-       this repository. The container image (.devcontainer/Dockerfile)
-       installs external tools as separate programs, and each keeps its own
-       license:
+       examples/ (section 4(c)) and the optional files fetched by
+       scripts/fetch-template.sh (section 4(d)), no third-party software is
+       vendored into this repository. The container image
+       (.devcontainer/Dockerfile) installs external tools as separate
+       programs, and each keeps its own license:
 
       (a) TeX Live and its build utilities (latexmk, chktex, latexindent,
           latexpand): each package has its own license, such as LPPL, GPL,

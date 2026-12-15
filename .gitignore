@@ -54,6 +54,9 @@ _minted*/
 compose.override.local.yaml
 *.local
 
+# ---- Downloaded templates without redistribution permission ----
+examples/sbc/legacy/
+
 # ---- Vale: downloaded packages (keep your own custom styles) ----
 .vale/styles/*
 !.vale/styles/config/
