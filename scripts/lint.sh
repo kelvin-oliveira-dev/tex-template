@@ -55,7 +55,7 @@ load_source_excludes
 
 check_chktex() {
   local files=()
-  mapfile -d '' files < <(list_files '*.tex' ':(exclude)examples/**' "${SOURCE_EXCLUDES[@]}")
+  mapfile -d '' files < <(list_files '*.tex' "${SOURCE_EXCLUDES[@]}")
   if (( ${#files[@]} == 0 )); then
     log "no LaTeX files found"
     return 0
@@ -69,7 +69,7 @@ check_vale() {
     return 0
   fi
   local files=()
-  mapfile -d '' files < <(list_files '*.tex' '*.md' ':(exclude)examples/**' "${SOURCE_EXCLUDES[@]}")
+  mapfile -d '' files < <(list_files '*.tex' '*.md' "${SOURCE_EXCLUDES[@]}")
   if (( ${#files[@]} == 0 )); then
     log "no prose files found"
     return 0

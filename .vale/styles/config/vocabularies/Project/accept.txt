@@ -17,3 +17,6 @@ REUSE
 pdfinfo
 latexmk
 buildx
+IEEEtran
+acmart
+elsarticle

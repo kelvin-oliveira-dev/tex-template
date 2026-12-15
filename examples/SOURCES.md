@@ -1,8 +1,8 @@
 # Third-party sources
 
-All files listed here are copied unmodified from the official TeX Live 2025
-archive. Verify a copy by downloading the listed archive, extracting the member
-file, and comparing its SHA-256 with this table.
+This table records unmodified files from the official TeX Live 2025 archive.
+Verify a copy by downloading the listed archive, extracting the member file, and
+comparing its SHA-256 with this table.
 
 | Path | Official origin | Version and capture date | SPDX license | SHA-256 |
 | --- | --- | --- | --- | --- |

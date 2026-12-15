@@ -39,6 +39,7 @@ path = [
   "documents/**",
   "shared/**",
   "examples/**/document.conf",
+  "examples/generic/**",
   "assets/**",
   "bib/**",
   "LICENSE-APACHE",
