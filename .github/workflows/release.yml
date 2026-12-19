@@ -1,35 +1,50 @@
 name: Release
 
-# Builds the starter PDF and uploads it (plus the none-profile zip) to the
-# GitHub Release. Runs only when a release is published, so a plain tag push
-# cannot trigger a second, duplicate run. Lint runs first: a release is never
-# published from a tree that fails the checks. Write permission is scoped to
-# this workflow's job only; CI stays read-only.
+# Publishes the PDF and the none-profile source ZIP when a version tag is
+# pushed. A manual dispatch rebuilds an existing tag. The old "release:
+# published" trigger is gone because a release created with GITHUB_TOKEN does
+# not trigger another workflow run.
 
 "on":
-  release:
-    types:
-      - published
+  push:
+    tags:
+      - 'v[0-9]*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing version tag to rebuild and upload
+        required: true
+        type: string
 
 permissions:
   contents: read
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ inputs.tag || github.ref_name }}
   cancel-in-progress: false
 
 jobs:
   release:
-    name: Build and upload PDF
+    name: Build and publish release assets
     runs-on: ubuntu-latest
     timeout-minutes: 45
     permissions:
       contents: write
+    env:
+      RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
     steps:
       - name: Check out repository
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
+          ref: ${{ inputs.tag || github.ref }}
           persist-credentials: false
+
+      - name: Validate release tag
+        run: |
+          if [[ ! "${RELEASE_TAG}" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-[0-9A-Za-z.-]+)?(\+[0-9A-Za-z.-]+)?$ ]]; then
+            echo "::error::RELEASE_TAG must look like v1.2.3 or v1.2.3-rc.1"
+            exit 1
+          fi
 
       - name: Record runner identity
         id: runner
@@ -59,18 +74,52 @@ jobs:
           docker compose -f compose.yaml run --rm tex \
             bash -c 'vale sync && bash scripts/lint.sh'
 
-      - name: Build starter document and package
+      - name: Build document
         run: |
           docker compose -f compose.yaml run --rm tex \
-            bash -c 'bash scripts/build.sh && bash scripts/package.sh --profile none'
+            bash scripts/build.sh
 
-      - name: Upload PDF to GitHub Release
-        env:
-          GH_TOKEN: ${{ github.token }}
-          RELEASE_TAG: ${{ github.ref_name }}
+      - name: Package source archive
         run: |
-          gh release view "${RELEASE_TAG}" >/dev/null 2>&1 \
-            || gh release create "${RELEASE_TAG}" \
-              --title "${RELEASE_TAG}" --generate-notes
-          gh release upload "${RELEASE_TAG}" \
-            build/src/main.pdf dist/main.zip --clobber
+          docker compose -f compose.yaml run --rm tex \
+            bash scripts/package.sh --profile none
+
+      - name: Resolve release paths
+        id: paths
+        run: |
+          docker compose -f compose.yaml run --rm tex \
+            bash scripts/print-paths.sh --profile none \
+            > "${RUNNER_TEMP}/release-paths.txt"
+          [[ "$(wc -l < "${RUNNER_TEMP}/release-paths.txt")" -eq 5 ]] \
+            || { echo "::error::unexpected release path output"; exit 1; }
+          while IFS='=' read -r key value; do
+            case "${key}" in
+              main | engine | profile | pdf | zip) ;;
+              *) echo "::error::unexpected release path key: ${key}"; exit 1 ;;
+            esac
+            [[ "${value}" =~ ^[A-Za-z0-9_./-]+$ ]] \
+              || { echo "::error::invalid release path value for ${key}"; exit 1; }
+            printf '%s=%s\n' "${key}" "${value}" >> "${GITHUB_OUTPUT}"
+          done < "${RUNNER_TEMP}/release-paths.txt"
+
+      - name: Validate release assets
+        env:
+          PDF_PATH: ${{ steps.paths.outputs.pdf }}
+          ZIP_PATH: ${{ steps.paths.outputs.zip }}
+        run: |
+          docker compose -f compose.yaml run --rm tex \
+            bash -c 'set -euo pipefail; test -s "$1"; test -s "$2"; pdfinfo "$1" >/dev/null; unzip -tq "$2" >/dev/null' \
+            _ "${PDF_PATH}" "${ZIP_PATH}"
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@76df9a0d4636bcedaa4271df5a97749b18adabf5 # v3.0.6
+        with:
+          tag_name: ${{ env.RELEASE_TAG }}
+          name: ${{ env.RELEASE_TAG }}
+          files: |
+            ${{ steps.paths.outputs.pdf }}
+            ${{ steps.paths.outputs.zip }}
+          fail_on_unmatched_files: true
+          generate_release_notes: true
+          prerelease: ${{ contains(env.RELEASE_TAG, '-') }}
+          overwrite_files: true
