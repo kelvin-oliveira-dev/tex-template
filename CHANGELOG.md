@@ -14,6 +14,14 @@ be generated from the commit history.
 
 ### Added
 
+- Tag-driven release workflow: pushing `vX.Y.Z` builds, validates, and
+  publishes the PDF and source ZIP. Tags with a hyphen, such as `vX.Y.Z-rc.1`,
+  publish as pre-releases. Manual dispatch rebuilds an existing tag.
+- `scripts/print-paths.sh` and `scripts/lib/paths.sh` resolve the main file,
+  engine, profile, PDF, and ZIP from `src/document.conf` for builds, packages,
+  CI, and releases.
+- CI builds the starter document with LuaLaTeX and pdfLaTeX and derives the
+  preview artifact path from the manifest.
 - Starter document at `src/main.tex` with `src/document.conf`, `src/bib/`,
   `src/assets/`, and `src/tex/`.
 - Dev Container features `common-utils:2.7.2` and `shell-history:0`.

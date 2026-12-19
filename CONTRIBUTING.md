@@ -17,6 +17,7 @@ test, and propose changes.
    ```bash
    make lint
    make build
+   make build ENGINE=pdflatex
    make package PROFILE=none
    make package PROFILE=arxiv
    ```
@@ -57,6 +58,26 @@ asks you to.
 Record user-visible changes in the `Unreleased` section of `CHANGELOG.md`
 under `Added`, `Changed`, `Removed`, or `Fixed`. The release process turns
 these sections into the version headings, so keep the format stable.
+
+## Releases
+
+Maintainers publish from a semantic version tag. Do not create the GitHub
+Release by hand:
+
+```bash
+git tag v1.2.3
+git push origin v1.2.3
+```
+
+The release workflow runs lint, builds the document, packages the `none`
+profile, validates the PDF and ZIP, and uploads both assets. A hyphenated tag
+such as `v1.2.3-rc.1` becomes a pre-release. To rebuild and replace the assets
+for an existing tag, open **Actions > Release > Run workflow** and enter that
+tag.
+
+The workflow gets the PDF and ZIP paths from `scripts/print-paths.sh`. Do not
+add fixed asset names to the workflow. Keep the tag trigger and
+`contents: write` on the release job.
 
 ## Pull requests
 

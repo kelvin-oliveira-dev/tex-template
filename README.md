@@ -88,9 +88,29 @@ make package PROFILE=arxiv
 
 `dist/main.zip` holds your sources, figures, reference files, and the finished PDF. The arXiv zip holds the source files arXiv needs to rebuild the paper, including the generated bibliography file.
 
-## How do releases work?
+## How releases work
 
-A maintainer publishes a GitHub Release for a version tag. The workflow then runs the lint checks, builds the PDF, and attaches `main.pdf` and `main.zip` to the release. Pushes to `main` also build a preview PDF under the run page's Artifacts. GitHub deletes preview files after 7 days.
+Push a version tag. The release workflow creates the GitHub Release for you:
+
+```bash
+git tag v1.2.3
+git push origin v1.2.3
+```
+
+Tags must look like `v1.2.3` or `v1.2.3-rc.1`. A tag with a hyphen, such as `v1.2.3-rc.1`, becomes a pre-release. The workflow runs the lint checks, builds the document, packages the `none` profile, checks that both assets exist, and uploads the PDF and ZIP. It reads the asset paths from `src/document.conf`, so the default release holds `main.pdf` and `main.zip` without hardcoded names in the workflow.
+
+To rebuild and replace the assets for an existing tag, open **Actions > Release > Run workflow** and enter that tag. The workflow uses the same tag and replaces the existing files. Do not create the GitHub Release by hand.
+
+This template builds one document at a time. In a repository derived from the template with more than one document, build each main file and collect its paths before the release step:
+
+```bash
+bash scripts/build.sh --main src/cv.tex
+bash scripts/build.sh --main src/paper.tex
+bash scripts/print-paths.sh --main src/cv.tex
+bash scripts/print-paths.sh --main src/paper.tex
+```
+
+Pass the resulting `pdf` values to the `files` input of the release action. Pushes to `main` also build a preview PDF under the run page's Artifacts. GitHub deletes preview files after 7 days.
 
 ## Something went wrong?
 

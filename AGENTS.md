@@ -32,12 +32,26 @@ Run commands from the repository root inside the Dev Container or through
 - `make package PROFILE=<profile>`: build a distribution ZIP.
 - `make clean`: remove `build/` and `dist/`.
 
+## Releases
+
+- Tag pushes matching `v[0-9]*` run `.github/workflows/release.yml`.
+- Tag names use semantic versioning, such as `v1.2.3` or `v1.2.3-rc.1`.
+  Hyphenated tags publish pre-releases.
+- The release job builds, lints, packages the `none` profile, validates the
+  assets, and then publishes with `softprops/action-gh-release`.
+- Asset paths come from `scripts/print-paths.sh`. Do not hardcode PDF or ZIP
+  names in workflows.
+- Rebuild an existing tag from **Actions > Release > Run workflow**. Do not
+  create releases by hand.
+
 ## Validation
 
 Before finishing a change, run `make lint`. For build or packaging changes,
-also run `make build` and the relevant package command. Test both `none` and
-`arxiv` package profiles when touching `scripts/package.sh`, and check
-rejection of symlinks, path traversal, and dependencies outside `src/`.
+also run `make build` and the relevant package command. Build with both
+`lualatex` and `pdflatex` when touching build logic or the release workflow.
+Test both `none` and `arxiv` package profiles when touching
+`scripts/package.sh`, and check rejection of symlinks, path traversal, and
+dependencies outside `src/`.
 
 Package commands print `PASS`, `WARN`, and `FAIL` lines on stdout and the final
 archive path on the last line. Keep logs on stderr and keep ZIP metadata
