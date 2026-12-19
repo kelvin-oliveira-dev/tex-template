@@ -8,6 +8,7 @@
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "${SCRIPT_DIR}/../.devcontainer/scripts/lib/common.sh"
 source "${SCRIPT_DIR}/lib/manifest.sh"
+source "${SCRIPT_DIR}/lib/paths.sh"
 
 REPO_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd -P)"
 
@@ -44,14 +45,11 @@ while (( $# > 0 )); do
 done
 
 manifest_load "${REPO_ROOT}/src/document.conf"
+paths_resolve "${cli_main}" "${cli_engine}" "" "${cli_max_pages}"
 
-main_file="${cli_main:-${MAIN:-${MF_MAIN:-src/main.tex}}}"
-engine="${cli_engine:-${ENGINE:-${MF_ENGINE:-lualatex}}}"
-max_pages="${cli_max_pages:-${MAX_PAGES:-${MF_MAX_PAGES:-0}}}"
-
-validate_main_value "${main_file}" "effective build options"
-validate_engine_value "${engine}" "effective build options"
-validate_max_pages_value "${max_pages}" "effective build options"
+main_file="${PATHS_MAIN}"
+engine="${PATHS_ENGINE}"
+max_pages="${PATHS_MAX_PAGES}"
 
 case "${engine}" in
   lualatex) engine_flag="-lualatex" ;;
@@ -74,7 +72,10 @@ export TEXINPUTS="${REPO_ROOT}/src/tex//:${TEXINPUTS:-}"
 export BIBINPUTS="${REPO_ROOT}/src/bib//:${BIBINPUTS:-}"
 export BSTINPUTS="${REPO_ROOT}/src/tex//:${BSTINPUTS:-}"
 
-readonly OUT_DIR="${REPO_ROOT}/build/src"
+OUT_DIR="${REPO_ROOT}/$(dirname "${PATHS_PDF}")"
+readonly OUT_DIR
+PDF_FILE="${REPO_ROOT}/${PATHS_PDF}"
+readonly PDF_FILE
 mkdir -p "${OUT_DIR}"
 
 # The cd flag runs latexmk from the source folder, so relative paths inside the
@@ -89,8 +90,6 @@ fi
 
 latexmk "${args[@]}" -halt-on-error "${main_path}"
 
-PDF_FILE="${OUT_DIR}/$(basename "${main_file%.tex}").pdf"
-readonly PDF_FILE
 log "PDF written to ${PDF_FILE}"
 
 if (( 10#${max_pages} > 0 )); then

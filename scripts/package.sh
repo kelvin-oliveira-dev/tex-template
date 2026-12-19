@@ -7,6 +7,7 @@
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "${SCRIPT_DIR}/../.devcontainer/scripts/lib/common.sh"
 source "${SCRIPT_DIR}/lib/manifest.sh"
+source "${SCRIPT_DIR}/lib/paths.sh"
 
 cli_profile=""
 
@@ -25,15 +26,13 @@ done
 
 REPO_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd -P)"
 manifest_load "${REPO_ROOT}/src/document.conf"
+paths_resolve "" "" "${cli_profile}" ""
 
-profile="${cli_profile:-${PROFILE:-${MF_PROFILE:-none}}}"
-validate_profile_value "${profile}" "effective package options"
-
+profile="${PATHS_PROFILE}"
 PACKAGE_DOC_DIR="${REPO_ROOT}/src"
 PACKAGE_DOC_REL_DIR="src"
-PACKAGE_OUT_DIR="${REPO_ROOT}/build/src"
-PACKAGE_MAIN_FILE="${MF_MAIN:-src/main.tex}"
-validate_main_value "${PACKAGE_MAIN_FILE}" "package options"
+PACKAGE_OUT_DIR="${REPO_ROOT}/$(dirname "${PATHS_PDF}")"
+PACKAGE_MAIN_FILE="${PATHS_MAIN}"
 
 # MAIN is repository relative (src/main.tex). Archive paths are src relative,
 # so the main file sits at the archive root.
@@ -42,8 +41,7 @@ if [[ "${PACKAGE_MAIN_REL}" == "${PACKAGE_MAIN_FILE}" ]]; then
   PACKAGE_MAIN_REL="${PACKAGE_MAIN_FILE}"
 fi
 
-main_stem="$(basename "${PACKAGE_MAIN_REL}" .tex)"
-PACKAGE_DOC_SLUG="${main_stem}"
+main_stem="${PATHS_MAIN_STEM}"
 main_parent="${PACKAGE_MAIN_REL%/*}"
 if [[ "${main_parent}" == "${PACKAGE_MAIN_REL}" ]]; then
   main_parent=""
@@ -53,17 +51,14 @@ if [[ -n "${main_parent}" ]]; then
   main_prefix="${main_parent}/"
 fi
 
-PACKAGE_PDF_SRC="${PACKAGE_OUT_DIR}/${main_stem}.pdf"
+PACKAGE_PDF_SRC="${REPO_ROOT}/${PATHS_PDF}"
 PACKAGE_PDF_REL="${main_prefix}${main_stem}.pdf"
 PACKAGE_FLS="${PACKAGE_OUT_DIR}/${main_stem}.fls"
 PACKAGE_BBL_SRC="${PACKAGE_OUT_DIR}/${main_stem}.bbl"
 PACKAGE_BBL_REL="${main_prefix}${main_stem}.bbl"
 
 DIST_DIR="${REPO_ROOT}/dist"
-case "${profile}" in
-  none) PACKAGE_ZIP="${DIST_DIR}/${PACKAGE_DOC_SLUG}.zip" ;;
-  arxiv) PACKAGE_ZIP="${DIST_DIR}/${PACKAGE_DOC_SLUG}-arxiv.zip" ;;
-esac
+PACKAGE_ZIP="${REPO_ROOT}/${PATHS_ZIP}"
 
 mkdir -p "${REPO_ROOT}/build" "${DIST_DIR}"
 stage="$(mktemp -d "${DIST_DIR}/.package.XXXXXX")"

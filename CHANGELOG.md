@@ -1,19 +1,30 @@
 # Changelog
 
-All notable changes to this project are documented in this file.
+This file documents all notable changes to this project.
 
-The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
-and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+This format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 Release automation reads the sections below each version heading. Keep the
 `Added`, `Changed`, `Removed`, and `Fixed` headings, and write one change per
-bullet. Commit messages follow Conventional Commits, so a changelog can also
-be generated from the commit history.
+bullet. Commit messages follow Conventional Commits, and release tooling can
+generate a changelog from the commit history.
 
 ## [Unreleased]
 
 ### Added
 
+- Tag-driven release workflow: pushing `vX.Y.Z` builds, validates, and
+  publishes the PDF and source ZIP. Tags with a hyphen, such as `vX.Y.Z-rc.1`,
+  publish as pre-releases. Manual dispatch rebuilds an existing tag.
+- `scripts/print-paths.sh` and `scripts/lib/paths.sh` resolve the main file,
+  engine, profile, PDF, and ZIP from `src/document.conf` for builds, packages,
+  CI, and releases.
+- CI builds the starter document with LuaLaTeX and pdfLaTeX in a parallel
+  matrix and uploads one preview artifact per engine.
+- Pinned `rhysd/actionlint` workflow linting in CI.
+- Release documentation for repositories created from the template, including
+  pre-releases, rebuilds, and setups with more than one PDF.
 - Starter document at `src/main.tex` with `src/document.conf`, `src/bib/`,
   `src/assets/`, and `src/tex/`.
 - Dev Container features `common-utils:2.7.2` and `shell-history:0`.
@@ -32,7 +43,9 @@ be generated from the commit history.
 - Updated the Code of Conduct to Contributor Covenant 3.0.
 - Release workflow now runs the lint checks before uploading any asset, and
   no longer runs twice for a single version tag. CI uploads a preview PDF
-  artifact for each build.
+  artifact for each engine.
+- Release workflow relies on `package.sh` for the clean rebuild instead of a
+  separate document build step.
 
 ### Removed
 
@@ -46,3 +59,5 @@ be generated from the commit history.
 - Aligned shell history with the `shell-history` feature volume at
   `/dc/shellhistory`. The feature now owns history persistence, and the image
   no longer keeps a separate `/commandhistory` folder.
+- Reduced Vale style warnings in documentation outside the Contributor
+  Covenant, which keeps its original wording.
