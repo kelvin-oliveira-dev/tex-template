@@ -90,27 +90,41 @@ make package PROFILE=arxiv
 
 ## How releases work
 
-Push a version tag. The release workflow creates the GitHub Release for you:
+Create a repository from this template, write your document in `src/main.tex`, and push a version tag:
 
 ```bash
-git tag v1.2.3
-git push origin v1.2.3
+git tag v0.1.0
+git push origin v0.1.0
 ```
 
-Tags must look like `v1.2.3` or `v1.2.3-rc.1`. A tag with a hyphen, such as `v1.2.3-rc.1`, becomes a pre-release. The workflow runs the lint checks, builds the document, packages the `none` profile, checks that both assets exist, and uploads the PDF and ZIP. It reads the asset paths from `src/document.conf`, so the default release holds `main.pdf` and `main.zip` without hardcoded names in the workflow.
+The tag starts `.github/workflows/release.yml`. The workflow runs lint, packages the `none` profile, checks that the PDF and ZIP exist, and publishes a GitHub Release with both assets. The package step rebuilds the document from a clean output folder, so the release workflow does not run a separate build.
 
-To rebuild and replace the assets for an existing tag, open **Actions > Release > Run workflow** and enter that tag. The workflow uses the same tag and replaces the existing files. Do not create the GitHub Release by hand.
+The release reads its paths from `src/document.conf`:
 
-This template builds one document at a time. In a repository derived from the template with more than one document, build each main file and collect its paths before the release step:
+- `MAIN` selects the main `.tex` file. Changing `src/main.tex` to another name does not require editing the workflow.
+- `ENGINE` selects `lualatex` or `pdflatex` for the build.
+- `PROFILE` sets the default package profile. The release uploads the `none` profile explicitly.
+
+Use semantic version tags such as `v0.1.0` or `v1.0.0`. A tag with a `-rc.N` suffix, such as `v0.1.0-rc.1`, publishes a pre-release.
+
+To rebuild and replace the assets for an existing tag, open **Actions > Release > Run workflow** and enter that tag. The workflow checks out the tag, rebuilds both assets, and replaces the files on the existing release.
+
+Before the first release, allow the workflow token to write releases in **Settings > Actions > General > Workflow permissions**. Select **Read and write permissions**.
+
+### Several PDFs from one repository
+
+The template builds one document at a time. For a derived repository with more than one document, such as a Portuguese CV and an English CV, keep each source file under `src/` and give each one its own build command. For example, build the two documents and collect their PDF paths:
 
 ```bash
-bash scripts/build.sh --main src/cv.tex
-bash scripts/build.sh --main src/paper.tex
-bash scripts/print-paths.sh --main src/cv.tex
-bash scripts/print-paths.sh --main src/paper.tex
+bash scripts/build.sh --main src/cv-pt.tex
+bash scripts/build.sh --main src/cv-en.tex
+bash scripts/print-paths.sh --main src/cv-pt.tex
+bash scripts/print-paths.sh --main src/cv-en.tex
 ```
 
-Pass the resulting `pdf` values to the `files` input of the release action. Pushes to `main` also build a preview PDF under the run page's Artifacts. GitHub deletes preview files after 7 days.
+Pass the resulting `pdf` values to the `files` input of `softprops/action-gh-release` in your release workflow. If you also want one ZIP per document, run `scripts/package.sh` with `MAIN` set to that document and add the resulting `zip` paths.
+
+Pushes to `main` also build preview PDFs under the run page's Artifacts, one per engine. GitHub deletes preview files after 7 days.
 
 ## Something went wrong?
 

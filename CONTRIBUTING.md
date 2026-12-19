@@ -61,23 +61,27 @@ these sections into the version headings, so keep the format stable.
 
 ## Releases
 
-Maintainers publish from a semantic version tag. Do not create the GitHub
-Release by hand:
+This repository is a template. The release workflow serves repositories created
+from it. In a derived repository, write the document and publish a semantic
+version tag:
 
 ```bash
-git tag v1.2.3
-git push origin v1.2.3
+git tag v0.1.0
+git push origin v0.1.0
 ```
 
-The release workflow runs lint, builds the document, packages the `none`
-profile, validates the PDF and ZIP, and uploads both assets. A hyphenated tag
-such as `v1.2.3-rc.1` becomes a pre-release. To rebuild and replace the assets
-for an existing tag, open **Actions > Release > Run workflow** and enter that
-tag.
+Use tags such as `v0.1.0` or `v1.0.0`. A suffix with `-rc.N`, such as
+`v0.1.0-rc.1`, publishes a pre-release.
 
-The workflow gets the PDF and ZIP paths from `scripts/print-paths.sh`. Do not
-add fixed asset names to the workflow. Keep the tag trigger and
-`contents: write` on the release job.
+The workflow runs lint, packages the `none` profile, validates the PDF and ZIP,
+and uploads both assets. It reads paths from `scripts/print-paths.sh` and
+`src/document.conf`, so renaming the main file does not require editing the
+workflow. To rebuild and replace the assets for an existing tag, open
+**Actions > Release > Run workflow** and enter that tag.
+
+Before the first release in a derived repository, set
+**Settings > Actions > General > Workflow permissions** to
+**Read and write permissions**. Keep `contents: write` on the release job.
 
 ## Pull requests
 

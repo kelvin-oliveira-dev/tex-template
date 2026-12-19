@@ -34,15 +34,18 @@ Run commands from the repository root inside the Dev Container or through
 
 ## Releases
 
-- Tag pushes matching `v[0-9]*` run `.github/workflows/release.yml`.
-- Tag names use semantic versioning, such as `v1.2.3` or `v1.2.3-rc.1`.
-  Hyphenated tags publish pre-releases.
-- The release job builds, lints, packages the `none` profile, validates the
-  assets, and then publishes with `softprops/action-gh-release`.
-- Asset paths come from `scripts/print-paths.sh`. Do not hardcode PDF or ZIP
-  names in workflows.
-- Rebuild an existing tag from **Actions > Release > Run workflow**. Do not
-  create releases by hand.
+- This repository is a template. Release automation serves repositories created
+  from it; the template itself does not prescribe a version tag.
+- In a derived repository, pushing a tag such as `v0.1.0` or `v1.0.0` runs
+  `.github/workflows/release.yml`. A suffix such as `-rc.1` publishes a
+  pre-release.
+- The release job lints, packages the `none` profile, validates the PDF and
+  ZIP, and publishes with `softprops/action-gh-release`.
+- Asset paths come from `scripts/print-paths.sh` and `src/document.conf`.
+  Renaming the main file does not require editing the workflow.
+- Rebuild an existing tag from **Actions > Release > Run workflow**.
+- In derived repositories, set **Settings > Actions > General > Workflow
+  permissions** to **Read and write permissions** before the first release.
 
 ## Validation
 

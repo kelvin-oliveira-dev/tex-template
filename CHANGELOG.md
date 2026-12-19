@@ -20,8 +20,11 @@ be generated from the commit history.
 - `scripts/print-paths.sh` and `scripts/lib/paths.sh` resolve the main file,
   engine, profile, PDF, and ZIP from `src/document.conf` for builds, packages,
   CI, and releases.
-- CI builds the starter document with LuaLaTeX and pdfLaTeX and derives the
-  preview artifact path from the manifest.
+- CI builds the starter document with LuaLaTeX and pdfLaTeX in a parallel
+  matrix and uploads one preview artifact per engine.
+- Pinned `rhysd/actionlint` workflow linting in CI.
+- Release documentation for repositories created from the template, including
+  pre-releases, rebuilds, and multiple-PDF setups.
 - Starter document at `src/main.tex` with `src/document.conf`, `src/bib/`,
   `src/assets/`, and `src/tex/`.
 - Dev Container features `common-utils:2.7.2` and `shell-history:0`.
@@ -40,7 +43,9 @@ be generated from the commit history.
 - Updated the Code of Conduct to Contributor Covenant 3.0.
 - Release workflow now runs the lint checks before uploading any asset, and
   no longer runs twice for a single version tag. CI uploads a preview PDF
-  artifact for each build.
+  artifact for each engine.
+- Release workflow relies on `package.sh` for the clean rebuild instead of a
+  separate document build step.
 
 ### Removed
 
