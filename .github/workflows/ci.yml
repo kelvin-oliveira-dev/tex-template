@@ -59,9 +59,15 @@ jobs:
             bash -c 'vale sync && bash scripts/lint.sh'
 
   build:
-    name: Build
+    name: Build (${{ matrix.engine }})
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        engine:
+          - lualatex
+          - pdflatex
     steps:
       - name: Check out repository
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
@@ -91,9 +97,11 @@ jobs:
 
       - name: Resolve build paths
         id: paths
+        env:
+          ENGINE: ${{ matrix.engine }}
         run: |
           docker compose -f compose.yaml run --rm tex \
-            bash scripts/print-paths.sh \
+            bash scripts/print-paths.sh --engine "${ENGINE}" \
             > "${RUNNER_TEMP}/build-paths.txt"
           [[ "$(wc -l < "${RUNNER_TEMP}/build-paths.txt")" -eq 5 ]] \
             || { echo "::error::unexpected build path output"; exit 1; }
@@ -108,17 +116,50 @@ jobs:
           done < "${RUNNER_TEMP}/build-paths.txt"
 
       - name: Build starter document
+        env:
+          ENGINE: ${{ matrix.engine }}
         run: |
           docker compose -f compose.yaml run --rm tex \
-            bash scripts/build.sh
+            bash scripts/build.sh --engine "${ENGINE}"
 
       - name: Upload starter PDF
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: main-pdf
+          name: main-pdf-${{ matrix.engine }}
           path: ${{ steps.paths.outputs.pdf }}
           if-no-files-found: error
           retention-days: 7
+
+  package:
+    name: Package
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - name: Record runner identity
+        id: runner
+        run: |
+          echo "uid=$(id -u)" >> "${GITHUB_OUTPUT}"
+          echo "gid=$(id -g)" >> "${GITHUB_OUTPUT}"
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@b5ca514318bd6ebac0fb2aedd5d36ec1b5c232a2 # v3.10.0
+
+      - name: Build toolchain image
+        uses: docker/build-push-action@ca052bb54ab0790a636c9b5f226502c73d547a25 # v6.10.0
+        with:
+          context: .devcontainer
+          file: .devcontainer/Dockerfile
+          tags: tex-template-tex:local
+          load: true
+          push: false
+          build-args: |
+            USER_UID=${{ steps.runner.outputs.uid }}
+            USER_GID=${{ steps.runner.outputs.gid }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
 
       - name: Package starter document (none profile)
         run: |
@@ -129,8 +170,3 @@ jobs:
         run: |
           docker compose -f compose.yaml run --rm tex \
             bash scripts/package.sh --profile arxiv
-
-      - name: Build starter document with pdfLaTeX
-        run: |
-          docker compose -f compose.yaml run --rm tex \
-            bash -c 'bash scripts/clean.sh && bash scripts/build.sh --engine pdflatex'
