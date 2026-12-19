@@ -8,9 +8,9 @@ Read `README.md`, `COPYRIGHT`, and `REUSE.toml` before changing the repository.
 - Keep `README.md` in English. Answer the user in the language of the request.
 - Write comments for non-obvious decisions. Use short sentences without
   decoration.
-- The only document is `src/main.tex` with settings in `src/document.conf`.
-  Local bibliographies live in `src/bib/`, assets in `src/assets/`, and local
-  packages in `src/tex/`.
+- The repository contains one document, `src/main.tex`, with settings in
+  `src/document.conf`. Local bibliographies live in `src/bib/`, assets in
+  `src/assets/`, and local packages in `src/tex/`.
 - Never commit `build/`, `dist/`, `.env`, or generated PDFs.
 - Restrict destructive cleanup to `build/` and `dist/`. Never use `rm -rf` on
   repository paths outside those folders.

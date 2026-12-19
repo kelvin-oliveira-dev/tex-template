@@ -111,7 +111,7 @@ To rebuild and replace the assets for an existing tag, open **Actions > Release 
 
 Before the first release, allow the workflow token to write releases in **Settings > Actions > General > Workflow permissions**. Select **Read and write permissions**.
 
-### Several PDFs from one repository
+### Two or more PDFs from one repository
 
 The template builds one document at a time. For a derived repository with more than one document, such as a Portuguese CV and an English CV, keep each source file under `src/` and give each one its own build command. For example, build the two documents and collect their PDF paths:
 

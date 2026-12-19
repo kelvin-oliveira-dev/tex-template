@@ -11,7 +11,7 @@ test, and propose changes.
    `.devcontainer/scripts/initialize.sh` once and then use
    `docker compose run --rm tex` for the `make` targets.
 3. Make your change. Build and packaging logic belongs in `scripts/`. The
-   `Makefile` only dispatches to those scripts.
+   `Makefile` dispatches to those scripts.
 4. Run the checks before opening a pull request:
 
    ```bash
@@ -27,9 +27,9 @@ packaging rejects symlinks, path traversal, and dependencies outside `src/`.
 
 ## Repository rules
 
-- The only document is `src/main.tex` with settings in `src/document.conf`.
-  Local bibliographies live in `src/bib/`, assets in `src/assets/`, and local
-  packages in `src/tex/`.
+- The repository contains one document, `src/main.tex`, with settings in
+  `src/document.conf`. Local bibliographies live in `src/bib/`, assets in
+  `src/assets/`, and local packages in `src/tex/`.
 - Keep `src/document.conf` parsing strict. Do not use `source`, `eval`, or
   indirect declarations for document data.
 - Preserve the literal digest-pinned `FROM` line in

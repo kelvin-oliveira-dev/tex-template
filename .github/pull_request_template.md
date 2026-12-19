@@ -1,6 +1,6 @@
 ## What changed
 
-Describe the change and why it was needed.
+Describe the change and its purpose.
 
 ## Verification
 

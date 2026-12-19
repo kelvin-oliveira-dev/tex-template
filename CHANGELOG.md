@@ -1,14 +1,14 @@
 # Changelog
 
-All notable changes to this project are documented in this file.
+This file documents all notable changes to this project.
 
-The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
-and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+This format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 Release automation reads the sections below each version heading. Keep the
 `Added`, `Changed`, `Removed`, and `Fixed` headings, and write one change per
-bullet. Commit messages follow Conventional Commits, so a changelog can also
-be generated from the commit history.
+bullet. Commit messages follow Conventional Commits, and release tooling can
+generate a changelog from the commit history.
 
 ## [Unreleased]
 
@@ -24,7 +24,7 @@ be generated from the commit history.
   matrix and uploads one preview artifact per engine.
 - Pinned `rhysd/actionlint` workflow linting in CI.
 - Release documentation for repositories created from the template, including
-  pre-releases, rebuilds, and multiple-PDF setups.
+  pre-releases, rebuilds, and setups with more than one PDF.
 - Starter document at `src/main.tex` with `src/document.conf`, `src/bib/`,
   `src/assets/`, and `src/tex/`.
 - Dev Container features `common-utils:2.7.2` and `shell-history:0`.
@@ -59,3 +59,5 @@ be generated from the commit history.
 - Aligned shell history with the `shell-history` feature volume at
   `/dc/shellhistory`. The feature now owns history persistence, and the image
   no longer keeps a separate `/commandhistory` folder.
+- Reduced Vale style warnings in documentation outside the Contributor
+  Covenant, which keeps its original wording.
